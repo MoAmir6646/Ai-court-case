@@ -1,0 +1,14 @@
+{
+  "murder": ["302", "Punishment for murder"],
+  "kill": ["302", "Punishment for murder"],
+  "homicide": ["302", "Punishment for murder"],
+  "cheating": ["420", "Cheating and dishonestly inducing delivery of property"],
+  "fraud": ["420", "Cheating"],
+  "scam": ["420", "Cheating"],
+  "theft": ["378", "Theft"],
+  "steal": ["378", "Theft"],
+  "assault": ["351", "Assault"],
+  "rape": ["375", "Rape"],
+  "dowry": ["498A", "Dowry harassment"],
+  "defamation": ["499", "Defamation"]
+}

@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  /* Core palette — judicial navy + brass, cool paper (not the cliché cream) */
+  --color-ink: #10192B;
+  --color-navy: #16233D;
+  --color-navy-light: #2C4470;
+  --color-navy-50: #EEF1F6;
+  --color-brass: #A67C3D;
+  --color-brass-light: #C9A66B;
+  --color-paper: #F1F3F6;
+  --color-paper-dim: #E7EAF0;
+  --color-slate: #55617A;
+  --color-slate-light: #8792A6;
+  --color-crimson: #8B3A3A;
+  --color-verified: #2F6B52;
+  --color-verified-light: #E7F1EC;
+  --color-border: #DDE1E8;
+
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-brass-light);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-semibold text-sm
+           bg-[var(--color-navy)] text-white transition-all duration-200
+           hover:bg-[var(--color-ink)] active:scale-[0.98]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-brass {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-semibold text-sm
+           bg-[var(--color-brass)] text-white transition-all duration-200
+           hover:bg-[var(--color-brass-light)] active:scale-[0.98];
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-semibold text-sm
+           border border-[var(--color-navy)] text-[var(--color-navy)] bg-transparent
+           hover:bg-[var(--color-navy-50)] transition-all duration-200 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium text-sm
+           text-[var(--color-slate)] hover:bg-[var(--color-navy-50)] hover:text-[var(--color-ink)]
+           transition-colors duration-150;
+  }
+
+  /* Form fields */
+  .input-field {
+    @apply w-full px-4 py-2.5 bg-white border border-[var(--color-border)] rounded-md text-sm
+           focus:border-[var(--color-navy)] focus:ring-2 focus:ring-[var(--color-navy-50)]
+           outline-none transition-all duration-150 placeholder:text-[var(--color-slate-light)];
+  }
+  .label-field {
+    @apply block text-xs font-semibold uppercase tracking-wide text-[var(--color-slate)] mb-1.5;
+  }
+
+  /* Card shell used across dashboards */
+  .surface {
+    @apply bg-white border border-[var(--color-border)] rounded-lg;
+  }
+
+  /* Signature element: "docket stamp" — used for case numbers everywhere */
+  .docket-stamp {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[11px] font-mono font-semibold
+           tracking-wide uppercase;
+    border-color: var(--color-brass);
+    color: var(--color-brass);
+    background: rgba(166, 124, 61, 0.06);
+    transform: rotate(-0.6deg);
+  }
+
+  /* File-tab card: manila-folder-inspired corner cut for case cards */
+  .file-card {
+    position: relative;
+    @apply bg-white border border-[var(--color-border)] rounded-b-lg rounded-tr-lg;
+  }
+  .file-card::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    width: 64px;
+    height: 10px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .status-dot {
+    @apply inline-block w-1.5 h-1.5 rounded-full;
+  }
+}
+
