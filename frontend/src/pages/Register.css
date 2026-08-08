@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Register — Nyaya Sahayak
+   Light theme — matches Navbar / BookConsultation pattern
+   ========================================================================== */
+
+.register {
+  --rg-bg: #f7f6f3;
+  --rg-panel: #ffffff;
+  --rg-surface: #f1efe9;
+  --rg-surface-hover: #e9e6dd;
+
+  --rg-accent: #a9762f;
+  --rg-accent-light: #c99a52;
+
+  --rg-red: #c0392b;
+
+  --rg-border: rgba(0, 0, 0, 0.1);
+  --rg-border-focus: rgba(169, 118, 47, 0.4);
+
+  --rg-title: #1f2430;
+  --rg-text: #4a4f5c;
+  --rg-muted: #7a7f8c;
+
+  background: var(--rg-bg);
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+}
+
+.register__container {
+  width: 100%;
+  max-width: 400px;
+}
+
+.register__header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.register__header-icon {
+  color: var(--rg-accent);
+  margin-bottom: 10px;
+}
+
+.register__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--rg-title);
+  margin: 0;
+}
+
+.register__subtitle {
+  font-size: 0.85rem;
+  color: var(--rg-muted);
+  margin: 5px 0 0;
+}
+
+/* ---------- Form card ---------- */
+
+.register__form {
+  background: var(--rg-panel);
+  border: 1px solid var(--rg-border);
+  border-radius: 16px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Role selector ---------- */
+
+.register__role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.register__role-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border: 2px solid var(--rg-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--rg-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.register__role-btn:hover {
+  border-color: var(--rg-border-focus);
+}
+
+.register__role-btn--active-user,
+.register__role-btn--active-lawyer {
+  color: var(--rg-accent);
+  border-color: var(--rg-accent);
+  background: rgba(169, 118, 47, 0.08);
+}
+
+.register__role-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- Notice ---------- */
+
+.register__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(169, 118, 47, 0.08);
+  border: 1px solid var(--rg-border);
+  border-radius: 10px;
+}
+
+.register__notice-icon {
+  flex-shrink: 0;
+  color: var(--rg-accent);
+  margin-top: 2px;
+}
+
+.register__notice-text {
+  font-size: 0.78rem;
+  color: var(--rg-text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- Fields ---------- */
+
+.register__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.register__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rg-accent);
+}
+
+.register__required {
+  color: var(--rg-red);
+}
+
+.register__input,
+.register__select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--rg-title);
+  background: var(--rg-surface);
+  border: 1px solid var(--rg-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.register__select {
+  cursor: pointer;
+}
+
+.register__input:focus,
+.register__select:focus {
+  background: var(--rg-panel);
+  border-color: var(--rg-border-focus);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+.register__hint {
+  font-size: 0.68rem;
+  color: var(--rg-muted);
+  margin: 0;
+}
+
+/* ---------- Specialization grid ---------- */
+
+.register__spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.register__spec-btn {
+  padding: 8px 8px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  color: var(--rg-muted);
+  background: transparent;
+  border: 1px solid var(--rg-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.register__spec-btn:hover {
+  border-color: var(--rg-border-focus);
+}
+
+.register__spec-btn--active {
+  color: #ffffff;
+  background: var(--rg-accent);
+  border-color: var(--rg-accent);
+  font-weight: 600;
+}
+
+/* ---------- Submit ---------- */
+
+.register__submit {
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--rg-accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.register__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 18px rgba(169, 118, 47, 0.36);
+}
+
+.register__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Login row ---------- */
+
+.register__login-row {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--rg-muted);
+  margin: 20px 0 0;
+}
+
+.register__login-link {
+  color: var(--rg-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.register__login-link:hover {
+  color: #8f632a;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 420px) {
+  .register {
+    padding: 40px 16px;
+  }
+
+  .register__form {
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .register__spec-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

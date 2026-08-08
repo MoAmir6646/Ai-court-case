@@ -1,0 +1,334 @@
+/* ==========================================================================
+   CaseUpload — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.case-upload {
+  --cu-bg: #f7f6f3;
+  --cu-panel: #ffffff;
+  --cu-surface: #f1efe9;
+  --cu-surface-hover: #e9e6dd;
+
+  --cu-accent: #a9762f;
+  --cu-accent-light: #c99a52;
+
+  --cu-orange: #c07a2b;
+  --cu-orange-bg: rgba(192, 122, 43, 0.08);
+
+  --cu-red: #c0392b;
+
+  --cu-border: rgba(0, 0, 0, 0.1);
+  --cu-border-focus: rgba(169, 118, 47, 0.4);
+
+  --cu-title: #1f2430;
+  --cu-text: #4a4f5c;
+  --cu-muted: #7a7f8c;
+
+  background: var(--cu-bg);
+  min-height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.case-upload__stamp {
+  display: inline-flex;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cu-accent);
+  background: rgba(169, 118, 47, 0.1);
+  border: 1px solid rgba(169, 118, 47, 0.24);
+  border-radius: 6px;
+}
+
+.case-upload__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--cu-title);
+  margin: 0 0 8px;
+}
+
+.case-upload__subtitle {
+  font-size: 0.9rem;
+  color: var(--cu-muted);
+  margin: 0 0 28px;
+}
+
+/* ---------- Form card ---------- */
+
+.case-upload__form {
+  background: var(--cu-panel);
+  border: 1px solid var(--cu-border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.case-upload__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.case-upload__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case-upload__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cu-accent);
+}
+
+.case-upload__input,
+.case-upload__select,
+.case-upload__textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--cu-title);
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.case-upload__textarea {
+  resize: none;
+  line-height: 1.6;
+}
+
+.case-upload__select {
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.case-upload__input::placeholder,
+.case-upload__textarea::placeholder {
+  color: var(--cu-muted);
+}
+
+.case-upload__input:focus,
+.case-upload__select:focus,
+.case-upload__textarea:focus {
+  background: var(--cu-surface-hover);
+  border-color: var(--cu-border-focus);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+/* ---------- Hint / warning boxes ---------- */
+
+.case-upload__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-border);
+  border-radius: 10px;
+}
+
+.case-upload__hint-icon {
+  flex-shrink: 0;
+  color: var(--cu-accent);
+  margin-top: 2px;
+}
+
+.case-upload__hint-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cu-accent);
+  margin: 0 0 3px;
+}
+
+.case-upload__hint-text {
+  font-size: 0.78rem;
+  color: var(--cu-text);
+  margin: 0;
+}
+
+.case-upload__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--cu-orange-bg);
+  border: 1px solid rgba(192, 122, 43, 0.24);
+  border-radius: 10px;
+}
+
+.case-upload__warning-icon {
+  flex-shrink: 0;
+  color: var(--cu-orange);
+  margin-top: 2px;
+}
+
+.case-upload__warning-text {
+  font-size: 0.78rem;
+  color: var(--cu-orange);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- Dropzone ---------- */
+
+.case-upload__dropzone {
+  border: 2px dashed var(--cu-border);
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.case-upload__dropzone:hover {
+  border-color: var(--cu-border-focus);
+}
+
+.case-upload__dropzone--active {
+  border-color: var(--cu-accent);
+  background: rgba(169, 118, 47, 0.05);
+}
+
+.case-upload__hidden-input {
+  display: none;
+}
+
+.case-upload__dropzone-icon {
+  color: var(--cu-muted);
+  margin-bottom: 10px;
+}
+
+.case-upload__dropzone-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cu-title);
+  margin: 0;
+}
+
+.case-upload__dropzone-hint {
+  font-size: 0.75rem;
+  color: var(--cu-muted);
+  margin: 4px 0 0;
+}
+
+/* ---------- Document type + file list ---------- */
+
+.case-upload__doctype-field {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case-upload__file-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case-upload__file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--cu-surface);
+  border: 1px solid var(--cu-border);
+  border-radius: 10px;
+}
+
+.case-upload__file-icon {
+  flex-shrink: 0;
+  color: var(--cu-accent);
+}
+
+.case-upload__file-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.case-upload__file-name {
+  font-size: 0.85rem;
+  color: var(--cu-title);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-upload__file-size {
+  font-size: 0.7rem;
+  color: var(--cu-muted);
+  margin: 2px 0 0;
+}
+
+.case-upload__file-remove {
+  flex-shrink: 0;
+  padding: 4px;
+  color: var(--cu-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.case-upload__file-remove:hover {
+  color: var(--cu-red);
+}
+
+/* ---------- Submit ---------- */
+
+.case-upload__submit {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--cu-accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.case-upload__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 18px rgba(169, 118, 47, 0.34);
+}
+
+.case-upload__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 560px) {
+  .case-upload {
+    padding: 32px 16px;
+  }
+
+  .case-upload__form {
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .case-upload__row {
+    grid-template-columns: 1fr;
+  }
+}

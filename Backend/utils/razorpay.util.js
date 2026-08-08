@@ -1,3 +1,4 @@
+
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
@@ -6,7 +7,8 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET
 });
 
-const createOrder = async (amount, currency = 'INR', receipt) => {
+// 🔥 Function name: createRazorpayOrder (taki duplicate na ho)
+const createRazorpayOrder = async (amount, currency = 'INR', receipt) => {
   try {
     const order = await razorpay.orders.create({
       amount: amount * 100,
@@ -36,4 +38,18 @@ const verifyPayment = (orderId, paymentId, signature) => {
   }
 };
 
-module.exports = { createOrder, verifyPayment, razorpay };
+// 🔥 NEW: Razorpay se actual refund process karo
+const refundPayment = async (razorpayPaymentId, amount) => {
+  try {
+    const refund = await razorpay.payments.refund(razorpayPaymentId, {
+      amount: Math.round(amount * 100), // paise me convert
+      speed: 'normal',
+    });
+    return refund;
+  } catch (error) {
+    console.error('Razorpay Refund Error:', error.message);
+    throw new Error('Failed to process refund');
+  }
+};
+
+module.exports = { createRazorpayOrder, verifyPayment, refundPayment, razorpay };

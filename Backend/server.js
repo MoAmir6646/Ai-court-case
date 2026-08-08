@@ -1,3 +1,6 @@
+
+require('dotenv').config(); 
+
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
@@ -6,30 +9,43 @@ const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
-require('dotenv').config();
-
-// ===== Routes Import =====
-const ipcRoutes = require('./routes/ipcRoute');  
+const paymentRoutes = require('./routes/payment.routes');
+const legalGuideRoutes = require('./routes/legalGuide.routes');
+// ===== Database & Cron =====
 const connectDB = require('./config/db');
-const errorHandler = require('./middleware/errorHandler.middleware');
+const { startAllCronJobs } = require('./utils/cron.service');
+
+// ===== Routes =====
 const routes = require('./routes');
-const { socketHandler } = require('./utils/socket.util');
+const ipcRoutes = require('./routes/ipcRoute');
 const researchRoutes = require('./routes/researchRoutes');
 
+// ===== Middleware =====
+const errorHandler = require('./middleware/errorHandler.middleware');
+
+// ===== Socket =====
+const { socketHandler } = require('./utils/socket.util');
+
+// ===== Express App =====
 const app = express();
 const server = http.createServer(app);
 
-// ===== Connect to Database =====
+// ===== Connect DB + Start Cron =====
 connectDB();
+startAllCronJobs();
 
 // ===== Security Middleware =====
 app.use(helmet());
+
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
   credentials: true
 }));
 
-// ===== Rate Limiting =====
+app.use('/api/v1/legal-guide', legalGuideRoutes);
+
+
+// ===== Rate Limiter =====
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -37,21 +53,25 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// ===== Body Parsing =====
+// ===== Body Parser =====
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
-// ===== Compression & Logging =====
+
+// ===== Compression & Logger =====
 app.use(compression());
+
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// ===== 🔥 API Routes =====
+// ===== API Routes =====
 app.use('/api/v1', routes);
-app.use('/api/ipc', ipcRoutes); // 🔥 IPC Routes register karo
+app.use('/api/ipc', ipcRoutes);
 app.use('/api/research', researchRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/legal-guide', require('./routes/legalGuide.routes'));
 // ===== Health Check =====
 app.get('/health', (req, res) => {
   res.status(200).json({
@@ -70,10 +90,10 @@ app.use((req, res) => {
   });
 });
 
-// ===== Error Handling Middleware =====
+// ===== Error Handler =====
 app.use(errorHandler);
 
-// ===== Socket.io Setup =====
+// ===== Socket.io Setup (io yahan create hota hai, use karne se PEHLE) =====
 const io = require('socket.io')(server, {
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:3000',
@@ -82,21 +102,24 @@ const io = require('socket.io')(server, {
 });
 
 socketHandler(io);
+global.io = io; // taaki emitToUser/emitToConsultation isko access kar sake
 
 // ===== Start Server =====
 const PORT = process.env.PORT || 5000;
+
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📌 IPC Routes: http://localhost:${PORT}/api/ipc/lookup`);
+  console.log(`📌 Health: http://localhost:${PORT}/health`);
+  console.log(`📌 IPC API: http://localhost:${PORT}/api/ipc/lookup`);
 });
 
-// ===== Handle Unhandled Errors =====
+// ===== Handle Errors =====
 process.on('unhandledRejection', (err) => {
-  console.error('Unhandled Rejection:', err.message);
+  console.error('Unhandled Rejection:', err);
   server.close(() => process.exit(1));
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err.message);
+  console.error('Uncaught Exception:', err);
   process.exit(1);
 });

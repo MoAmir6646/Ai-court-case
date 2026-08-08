@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Footer — Nyaya Sahayak
+   Distinct from Navbar — slightly darker tinted background
+   ========================================================================== */
+
+.footer {
+  --ft-bg: #efe9dc;
+  --ft-panel: #ffffff;
+
+  --ft-accent: #7a5522;
+  --ft-accent-light: #a9762f;
+
+  --ft-verified: #2ea060;
+
+  --ft-title: #1f2430;
+  --ft-text: #55595f;
+  --ft-muted: #83786a;
+
+  --ft-border: rgba(0, 0, 0, 0.1);
+
+  background: var(--ft-bg);
+  border-top: 3px solid var(--ft-accent);
+}
+
+/* ---------- Top section ---------- */
+
+.footer__top {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 52px 24px 36px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+/* ---------- Brand column ---------- */
+
+.footer__brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ft-accent);
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.footer__brand:hover .footer__brand-icon {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.footer__brand-name {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ft-title);
+}
+
+.footer__tagline {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ft-text);
+  margin: 0;
+  max-width: 300px;
+}
+
+.footer__trust {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ft-verified);
+}
+
+.footer__trust-icon {
+  flex-shrink: 0;
+}
+
+/* ---------- Link columns ---------- */
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer__heading {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ft-accent);
+  margin: 0 0 2px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(122, 85, 34, 0.18);
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--ft-text);
+  text-decoration: none;
+  width: fit-content;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.footer__link:hover {
+  color: var(--ft-accent);
+  transform: translateX(2px);
+}
+
+/* ---------- Bottom bar ---------- */
+
+.footer__bottom {
+  border-top: 1px solid var(--ft-border);
+  background: rgba(122, 85, 34, 0.05);
+  padding: 18px 24px;
+}
+
+.footer__copyright,
+.footer__note {
+  max-width: 1280px;
+  margin: 0 auto;
+  font-size: 0.74rem;
+  color: var(--ft-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.footer__copyright {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 640px) {
+  .footer__top {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footer__copyright,
+  .footer__note {
+    text-align: left;
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer__top {
+    padding: 40px 20px 28px;
+  }
+}

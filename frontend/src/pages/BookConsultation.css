@@ -1,0 +1,163 @@
+/* ==========================================================================
+   BookConsultation — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.book-consultation {
+  --bc-bg: #f7f6f3;
+  --bc-panel: #ffffff;
+  --bc-surface: #f1efe9;
+  --bc-surface-hover: #e9e6dd;
+
+  --bc-accent: #a9762f;
+  --bc-accent-light: #c99a52;
+
+  --bc-border: rgba(0, 0, 0, 0.1);
+  --bc-border-focus: rgba(169, 118, 47, 0.4);
+
+  --bc-title: #1f2430;
+  --bc-text: #4a4f5c;
+  --bc-muted: #7a7f8c;
+
+  background: var(--bc-bg);
+  min-height: 100vh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.book-consultation__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--bc-title);
+  margin: 0 0 24px;
+}
+
+.book-consultation__card {
+  background: var(--bc-panel);
+  border: 1px solid var(--bc-border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Fields ---------- */
+
+.book-consultation__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-consultation__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bc-accent);
+}
+
+.book-consultation__select,
+.book-consultation__input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--bc-title);
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.book-consultation__select:focus,
+.book-consultation__input:focus {
+  background: var(--bc-panel);
+  border-color: var(--bc-border-focus);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+.book-consultation__select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a9762f' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.book-consultation__input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* ---------- Fee row ---------- */
+
+.book-consultation__fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(169, 118, 47, 0.06);
+  border: 1px solid var(--bc-border);
+  border-radius: 10px;
+}
+
+.book-consultation__fee-label {
+  font-size: 0.85rem;
+  color: var(--bc-text);
+}
+
+.book-consultation__fee-value {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--bc-accent);
+}
+
+/* ---------- Submit ---------- */
+
+.book-consultation__submit {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--bc-accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.book-consultation__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 18px rgba(169, 118, 47, 0.34);
+}
+
+.book-consultation__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 480px) {
+  .book-consultation {
+    padding: 32px 16px;
+  }
+
+  .book-consultation__card {
+    padding: 20px;
+    border-radius: 12px;
+  }
+}

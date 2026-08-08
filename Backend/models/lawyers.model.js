@@ -2,9 +2,13 @@ const mongoose = require('mongoose');
 
 const lawyerSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
-  barCouncilId: { type: String, required: true, unique: true },
-  barCouncilState: { type: String, required: true },
-  enrollmentYear: { type: Number, required: true },
+ barCouncilId: {
+  type: String,
+  unique: true,
+  sparse: true  
+},
+  barCouncilState: { type: String, required: false },
+  enrollmentYear: { type: Number, required: false },
   specializations: [{ 
     type: String,
     enum: [

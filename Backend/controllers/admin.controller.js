@@ -1,4 +1,4 @@
-const { User, Lawyer, Case, Payment, ActivityLog } = require('../models');
+const { User, Lawyer, Case, Payment, ActivityLog,Consultation  } = require('../models');
 const apiResponse = require('../utils/apiResponse');
 const AppError = require('../utils/AppError');
 const catchAsync = require('../utils/catchAsync');
@@ -86,16 +86,30 @@ const verifyLawyer = catchAsync(async (req, res, next) => {
   if (!lawyer) {
     return next(new AppError('Lawyer not found', 404));
   }
-
-  lawyer.verificationStatus = 'verified';
+   lawyer.verificationStatus = 'verified';
   lawyer.verifiedBy = req.user.id;
   lawyer.verifiedAt = new Date();
+  lawyer.isAvailable = true;
   await lawyer.save();
 
   // Notify lawyer
   emitToUser(lawyer.userId.toString(), 'lawyer_verified', {
     message: 'Your lawyer profile has been verified!'
   });
+
+  // 🔥 NEW: Matching pending cases dhundo aur unke users ko notify karo
+  const matchingCases = await Case.find({
+    category: { $in: lawyer.specializations },
+    lawyerId: null,
+    status: 'ai_analyzed',
+  }).select('userId title category');
+
+  for (const c of matchingCases) {
+    emitToUser(c.userId.toString(), 'lawyer_match_found', {
+      caseId: c._id,
+      message: `A new lawyer matching your "${c.category}" case has just joined!`,
+    });
+  }
 
   apiResponse(res, 200, 'Lawyer verified successfully', { lawyer });
 });
@@ -197,7 +211,100 @@ const getActivityLogs = catchAsync(async (req, res, next) => {
     meta: { page: parseInt(page), limit: parseInt(limit), total } 
   });
 });
+// @desc    Get all reviews/ratings (for moderation)
+// @route   GET /api/v1/admin/reviews
+// @access  Private (Admin only)
+const getAllReviews = catchAsync(async (req, res, next) => {
+  const { page = 1, limit = 20, hidden } = req.query;
 
+  const query = { 'rating.score': { $exists: true } };
+  if (hidden !== undefined) query['rating.isHidden'] = hidden === 'true';
+
+  const consultations = await Consultation.find(query)
+    .populate('userId', 'name email')
+    .populate('lawyerId', 'specializations')
+    .populate('caseId', 'title caseNumber')
+    .select('rating userId lawyerId caseId')
+    .limit(limit * 1)
+    .skip((page - 1) * limit)
+    .sort({ 'rating.createdAt': -1 });
+
+  const total = await Consultation.countDocuments(query);
+
+  apiResponse(res, 200, 'Reviews fetched', {
+    reviews: consultations,
+    meta: { page: parseInt(page), limit: parseInt(limit), total }
+  });
+});
+
+// @desc    Hide/Unhide a review
+// @route   PUT /api/v1/admin/reviews/:consultationId/moderate
+// @access  Private (Admin only)
+const moderateReview = catchAsync(async (req, res, next) => {
+  const { isHidden } = req.body;
+
+  const consultation = await Consultation.findById(req.params.consultationId);
+  if (!consultation || !consultation.rating?.score) {
+    return next(new AppError('Review not found', 404));
+  }
+
+  consultation.rating.isHidden = !!isHidden;
+  await consultation.save();
+
+  // Lawyer ka average rating recalculate karo (hidden reviews exclude karke)
+  const lawyer = await Lawyer.findById(consultation.lawyerId);
+  const visibleRatings = await Consultation.find({
+    lawyerId: consultation.lawyerId,
+    'rating.score': { $exists: true },
+    'rating.isHidden': { $ne: true }
+  }).select('rating.score');
+
+  if (visibleRatings.length > 0) {
+    const avg = visibleRatings.reduce((sum, c) => sum + c.rating.score, 0) / visibleRatings.length;
+    lawyer.stats.rating = Math.round(avg * 10) / 10;
+    lawyer.stats.totalReviews = visibleRatings.length;
+  } else {
+    lawyer.stats.rating = 0;
+    lawyer.stats.totalReviews = 0;
+  }
+  await lawyer.save();
+
+  apiResponse(res, 200, `Review ${isHidden ? 'hidden' : 'unhidden'} successfully`, { consultation });
+});
+// @desc    Verify a user's email/phone manually (admin override)
+// @route   PUT /api/v1/admin/verify-user/:userId
+// @access  Private (Admin only)
+const verifyUser = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.params.userId);
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
+  user.isEmailVerified = true;
+  user.isPhoneVerified = true;
+  await user.save();
+
+  emitToUser(user._id.toString(), 'account_verified', {
+    message: 'Your account has been verified by admin. You can now submit ratings.'
+  });
+
+  apiResponse(res, 200, 'User verified successfully', { user });
+});
+
+// @desc    Get all unverified users (for admin verification list)
+// @route   GET /api/v1/admin/unverified-users
+// @access  Private (Admin only)
+const getUnverifiedUsers = catchAsync(async (req, res, next) => {
+  const users = await User.find({
+    role: 'user',
+    isEmailVerified: { $ne: true },
+    isPhoneVerified: { $ne: true }
+  })
+    .select('name email phone createdAt')
+    .sort({ createdAt: -1 });
+
+  apiResponse(res, 200, 'Unverified users fetched', { users });
+});
 module.exports = {
   getDashboard,
   getAllUsers,
@@ -207,5 +314,9 @@ module.exports = {
   blockUser,
   unblockUser,
   getStats,
-  getActivityLogs
+  getActivityLogs,
+  getAllReviews,      
+  moderateReview ,
+  verifyUser,           
+  getUnverifiedUsers 
 };

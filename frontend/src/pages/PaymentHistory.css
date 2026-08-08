@@ -1,0 +1,184 @@
+/* ==========================================================================
+   PaymentHistory — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.payment-history {
+  --ph-bg: #f7f6f3;
+  --ph-panel: #ffffff;
+  --ph-surface: #f1efe9;
+
+  --ph-accent: #a9762f;
+  --ph-accent-light: #c99a52;
+
+  --ph-green: #2ea060;
+  --ph-orange: #c07a2b;
+  --ph-red: #c0392b;
+  --ph-slate: #7a7f8c;
+
+  --ph-border: rgba(0, 0, 0, 0.1);
+
+  --ph-title: #1f2430;
+  --ph-text: #4a4f5c;
+  --ph-muted: #7a7f8c;
+
+  background: var(--ph-bg);
+  min-height: 100vh;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.payment-history__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.payment-history__header-icon {
+  color: var(--ph-accent);
+}
+
+.payment-history__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ph-title);
+  margin: 0;
+}
+
+.payment-history__loading {
+  font-size: 0.9rem;
+  color: var(--ph-muted);
+}
+
+/* ---------- Empty state ---------- */
+
+.payment-history__empty {
+  background: var(--ph-panel);
+  border: 1px solid var(--ph-border);
+  border-radius: 16px;
+  padding: 64px 24px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.payment-history__empty-text {
+  font-size: 0.9rem;
+  color: var(--ph-muted);
+  margin: 0;
+}
+
+/* ---------- List ---------- */
+
+.payment-history__list {
+  background: var(--ph-panel);
+  border: 1px solid var(--ph-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.payment-history__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--ph-border);
+  transition: background 0.2s ease;
+}
+
+.payment-history__row:last-child {
+  border-bottom: none;
+}
+
+.payment-history__row:hover {
+  background: var(--ph-surface);
+}
+
+.payment-history__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.payment-history__name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ph-title);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment-history__desc {
+  font-size: 0.78rem;
+  color: var(--ph-text);
+  margin: 3px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment-history__meta {
+  font-size: 0.7rem;
+  color: var(--ph-muted);
+  margin: 4px 0 0;
+}
+
+.payment-history__amount-box {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.payment-history__amount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ph-title);
+  margin: 0;
+}
+
+.payment-history__status {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.payment-history__status--completed {
+  color: var(--ph-green);
+}
+
+.payment-history__status--pending {
+  color: var(--ph-orange);
+}
+
+.payment-history__status--failed {
+  color: var(--ph-red);
+}
+
+.payment-history__status--refunded {
+  color: var(--ph-slate);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 480px) {
+  .payment-history {
+    padding: 32px 16px;
+  }
+
+  .payment-history__row {
+    padding: 14px 16px;
+  }
+
+  .payment-history__name {
+    font-size: 0.85rem;
+  }
+}

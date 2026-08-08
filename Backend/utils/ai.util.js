@@ -125,7 +125,43 @@ Respond with plain text only — no JSON, no markdown headers, no bullet points.
     throw new Error('Failed to summarize document');
   }
 };
-module.exports = { analyzeCase, researchAssist, summarizeDocument };
+const generateLegalGuide = async (category) => {
+  try {
+    const prompt = `You are an expert on Indian law. Generate a general educational guide for a layperson about "${category}" legal matters in India.
+
+This is NOT for a specific case — it's general public education so someone unfamiliar with law can understand what this category of legal issue typically involves.
+
+Respond ONLY in valid JSON format with this structure:
+{
+  "overview": "2-3 sentence plain-language explanation of what '${category}' cases typically involve",
+  "commonScenarios": ["scenario 1", "scenario 2", "scenario 3", "scenario 4"],
+  "applicableLaws": [{"act": "...", "section": "...", "description": "plain language explanation"}],
+  "generalRights": ["right/protection 1", "right/protection 2", "right/protection 3"],
+  "typicalProcess": ["step 1", "step 2", "step 3", "step 4"],
+  "faqs": [{"question": "...", "answer": "..."}]
+}
+
+Include 4-6 applicableLaws (most commonly relevant IPC/BNS sections or specific Acts), 3-4 generalRights, 4-5 typicalProcess steps, and 3-4 faqs. Keep language simple, avoid jargon, and always note this is general information, not legal advice.`;
+
+    const response = await groq.chat.completions.create({
+      model: AI_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 1800
+    });
+
+    const content = response.choices[0].message.content;
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    const jsonStr = jsonMatch ? jsonMatch[0] : content;
+
+    return JSON.parse(jsonStr);
+  } catch (error) {
+    console.error('Legal Guide Generation Error:', error.message);
+    throw new Error('Failed to generate legal guide');
+  }
+};
+
+module.exports = { analyzeCase, researchAssist, summarizeDocument, generateLegalGuide };
 
 
 

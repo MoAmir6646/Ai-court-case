@@ -1,0 +1,197 @@
+/* ==========================================================================
+   LawyerCard — Nyaya Sahayak
+   Light theme — matches Navbar / Footer / CaseCard pattern
+   ========================================================================== */
+
+.lawyer-card {
+  --lc-panel: #ffffff;
+  --lc-surface: #f1efe9;
+
+  --lc-accent: #a9762f;
+  --lc-accent-light: #c99a52;
+
+  --lc-verified: #2ea060;
+
+  --lc-border: rgba(0, 0, 0, 0.1);
+  --lc-border-hover: rgba(169, 118, 47, 0.3);
+
+  --lc-title: #1f2430;
+  --lc-text: #4a4f5c;
+  --lc-muted: #7a7f8c;
+
+  background: var(--lc-panel);
+  border: 1px solid var(--lc-border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.lawyer-card:hover {
+  border-color: var(--lc-border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.lawyer-card__link {
+  display: block;
+  text-decoration: none;
+}
+
+/* ---------- Top section ---------- */
+
+.lawyer-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.lawyer-card__avatar {
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--lc-accent);
+  background: rgba(169, 118, 47, 0.12);
+  border: 1px solid rgba(169, 118, 47, 0.24);
+}
+
+.lawyer-card__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.lawyer-card__name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lawyer-card__name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lc-title);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lawyer-card__verified-icon {
+  flex-shrink: 0;
+  color: var(--lc-verified);
+}
+
+.lawyer-card__specializations {
+  font-size: 0.78rem;
+  color: var(--lc-text);
+  text-transform: capitalize;
+  margin: 3px 0 0;
+}
+
+/* ---------- Stats row ---------- */
+
+.lawyer-card__stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+  font-size: 0.75rem;
+  color: var(--lc-muted);
+}
+
+.lawyer-card__stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lawyer-card__star {
+  color: var(--lc-accent);
+  fill: var(--lc-accent);
+}
+
+.lawyer-card__resolved {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  font-size: 0.75rem;
+  color: var(--lc-verified);
+}
+
+/* ---------- Footer ---------- */
+
+.lawyer-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lc-border);
+}
+
+.lawyer-card__fee {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--lc-title);
+}
+
+.lawyer-card__view-link {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--lc-accent);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.lawyer-card__view-link:hover {
+  color: #8f632a;
+}
+
+.lawyer-card__select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--lc-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.lawyer-card__select-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.3);
+}
+
+.lawyer-card__select-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 480px) {
+  .lawyer-card {
+    padding: 16px;
+  }
+
+  .lawyer-card__avatar {
+    width: 46px;
+    height: 46px;
+    font-size: 1.05rem;
+  }
+}

@@ -9,6 +9,7 @@ module.exports = {
   Payment: require('./payments.model'),
   Review: require('./reviews.model'),
   Notification: require('./notifications.model'),
+    LegalGuide: require('./legalGuides.model'),
   AIAnalysis: require('./aiAnalysis.model'),
   ActivityLog: require('./activityLogs.model')
 };

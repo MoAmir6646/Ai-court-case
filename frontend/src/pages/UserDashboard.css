@@ -1,0 +1,225 @@
+/* ==========================================================================
+   UserDashboard — Nyaya Sahayak
+   Deep Purple + Gold theme — matches Navbar / LawyerDashboard pattern
+   ========================================================================== */
+
+.user-dashboard {
+  --ud-bg: #f7f6f3;
+  --ud-panel: #ffffff;
+  --ud-surface: #f1efe9;
+  --ud-surface-hover: #e9e6dd;
+
+  --ud-accent: #a9762f;
+  --ud-accent-light: #c99a52;
+
+  --ud-border: rgba(0, 0, 0, 0.1);
+  --ud-border-focus: rgba(169, 118, 47, 0.4);
+
+  --ud-title: #1f2430;
+  --ud-text: #4a4f5c;
+  --ud-muted: #7a7f8c;
+
+  background: var(--ud-bg);
+  min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+/* ---------- Header ---------- */
+
+.user-dashboard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.user-dashboard__welcome {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ud-muted);
+  margin: 0;
+}
+
+.user-dashboard__name {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--ud-title);
+  margin: 4px 0 0;
+}
+
+.user-dashboard__new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--ud-accent);border-radius: 9px;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(169, 118, 47, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.user-dashboard__new-btn:hover {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 20px rgba(169, 118, 47, 0.34);
+}
+
+/* ---------- Search ---------- */
+
+.user-dashboard__search-wrap {
+  position: relative;
+  max-width: 420px;
+  margin-bottom: 32px;
+}
+
+.user-dashboard__search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ud-muted);
+}
+
+.user-dashboard__search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--ud-title);
+  background: var(--ud-surface);
+  border: 1px solid var(--ud-border);
+  border-radius: 10px;
+  padding: 11px 38px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.user-dashboard__search-input::placeholder {
+  color: var(--ud-muted);
+}
+
+.user-dashboard__search-input:focus {
+  border-color: var(--ud-border-focus);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+.user-dashboard__search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ud-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.user-dashboard__search-clear:hover {
+  color: var(--ud-title);
+}
+
+/* ---------- States ---------- */
+
+.user-dashboard__loading {
+  font-size: 0.9rem;
+  color: var(--ud-muted);
+}
+
+.user-dashboard__empty {
+  background: var(--ud-panel);
+  border: 1px solid var(--ud-border);
+  border-radius: 16px;
+  padding: 64px 24px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.user-dashboard__empty-icon {
+  color: var(--ud-muted);
+  margin-bottom: 16px;
+}
+
+.user-dashboard__empty-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ud-title);
+  margin: 0 0 8px;
+}
+
+.user-dashboard__empty-desc {
+  font-size: 0.85rem;
+  color: var(--ud-muted);
+  margin: 0 0 20px;
+}
+
+.user-dashboard__empty-cta {
+  display: inline-flex;
+  padding: 10px 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--ud-accent);
+  border-radius: 9px;
+  text-decoration: none;
+  transition: transform 0.18s ease;
+}
+
+.user-dashboard__empty-cta:hover {
+  transform: translateY(-1px);
+  background: #8f632a;
+}
+
+.user-dashboard__result-count {
+  font-size: 0.78rem;
+  color: var(--ud-muted);
+  margin: 0 0 16px;
+}
+
+/* ---------- Grid ---------- */
+
+.user-dashboard__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 768px) {
+  .user-dashboard__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .user-dashboard__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .user-dashboard {
+    padding: 32px 16px;
+  }
+
+  .user-dashboard__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-dashboard__new-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

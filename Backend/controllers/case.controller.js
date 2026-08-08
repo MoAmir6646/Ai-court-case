@@ -1,4 +1,4 @@
-const { Case, CaseDocument, Lawyer, AIAnalysis, ActivityLog } = require('../models');
+const { Case, CaseDocument, Lawyer, AIAnalysis, ActivityLog,User } = require('../models');
 const apiResponse = require('../utils/apiResponse');
 const AppError = require('../utils/AppError');
 const catchAsync = require('../utils/catchAsync');
@@ -8,41 +8,84 @@ const { emitToUser } = require('../utils/socket.util');
 const { extractTextFromPDF } = require('../utils/pdfExtract.util');
 const { summarizeDocument } = require('../utils/ai.util');
 const { translateText } = require('../utils/translate.util');
-const { sendCaseUpdateDigest } = require('../utils/email.service');
-const { getNewsBriefing } = require('../utils/news.service');
+const { sendEmail } = require('../utils/email.util');
+
 // Create new case
+// const createCase = catchAsync(async (req, res, next) => {
+//   const { title, description, category, subCategory, priority, city, state, budget } = req.body;
+
+//   const caseData = await Case.create({
+//     userId: req.user.id,
+//     title,
+//     description,
+//     category,
+//     subCategory,
+//     priority: priority || 'medium',
+//     city,
+//     state,
+//     budget: budget || { min: 0, max: 0, currency: 'INR' }
+//   });
+
+//   await ActivityLog.create({
+//     userId: req.user.id,
+//     action: 'case_created',
+//     targetType: 'case',
+//     targetId: caseData._id,
+//     description: `Case created: ${title}`
+//   });
+
+//   apiResponse(res, 201, 'Case created successfully', { case: caseData });
+// });
+
 const createCase = catchAsync(async (req, res, next) => {
-  const { title, description, category, subCategory, priority, city, state, budget } = req.body;
+  try {
+    console.log('📝 Creating case...');
+    console.log('User ID:', req.user.id);
+    console.log('Request Body:', JSON.stringify(req.body, null, 2));
 
-  const caseData = await Case.create({
-    userId: req.user.id,
-    title,
-    description,
-    category,
-    subCategory,
-    priority: priority || 'medium',
-    city,
-    state,
-    budget: budget || { min: 0, max: 0, currency: 'INR' }
-  });
+    const { title, description, category, subCategory, priority, city, state, budget } = req.body;
 
-  await ActivityLog.create({
-    userId: req.user.id,
-    action: 'case_created',
-    targetType: 'case',
-    targetId: caseData._id,
-    description: `Case created: ${title}`
-  });
+    // 🔥 Check required fields
+    if (!title || !description || !category) {
+      console.log('❌ Missing required fields:', { title, description, category });
+      return next(new AppError('Title, description and category are required', 400));
+    }
 
-  apiResponse(res, 201, 'Case created successfully', { case: caseData });
+    const caseData = await Case.create({
+      userId: req.user.id,
+      title,
+      description,
+      category,
+      subCategory: subCategory || '',
+      priority: priority || 'medium',
+      city: city || '',
+      state: state || '',
+      budget: budget || { min: 0, max: 0, currency: 'INR' },
+      status: 'draft'
+    });
+
+    console.log('✅ Case created:', caseData._id);
+
+    await ActivityLog.create({
+      userId: req.user.id,
+      action: 'case_created',
+      targetType: 'case',
+      targetId: caseData._id,
+      description: `Case created: ${title}`
+    });
+
+    apiResponse(res, 201, 'Case created successfully', { case: caseData });
+  } catch (error) {
+    console.error('❌ Case creation error:', error.message);
+    console.error('Stack:', error.stack);
+    return next(new AppError(error.message, 500));
+  }
 });
-
-// Get user's cases
 // Get user's cases
 const getMyCases = catchAsync(async (req, res, next) => {
   const { status, search, page = 1, limit = 12 } = req.query;
   const query = { userId: req.user.id, isDeleted: false };
-  
+
   if (status) query.status = status;
 
   if (search) {
@@ -62,35 +105,50 @@ const getMyCases = catchAsync(async (req, res, next) => {
 
   const total = await Case.countDocuments(query);
 
-  apiResponse(res, 200, 'Cases fetched', { 
-    cases, 
-    meta: { page: parseInt(page), limit: parseInt(limit), total } 
+  apiResponse(res, 200, 'Cases fetched', {
+    cases,
+    meta: { page: parseInt(page), limit: parseInt(limit), total }
   });
 });
 
 // Get case by ID
 const getCaseById = catchAsync(async (req, res, next) => {
+  // 🔥 First find if user has access
   const caseData = await Case.findById(req.params.id)
     .populate('userId', 'name email phone')
-    .populate('lawyerId', 'specializations stats.rating consultationFee');
+    .populate({
+      path: 'lawyerId',
+      populate: {
+        path: 'userId',
+        select: 'name email phone'
+      }
+    });
 
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
 
-  if (caseData.userId._id.toString() !== req.user.id && 
-      caseData.lawyerId?.userId?.toString() !== req.user.id &&
-      req.user.role !== 'admin') {
+  if (!caseData.userId) {
+    return next(new AppError('This case has corrupted owner data — contact support', 500));
+  }
+
+  // 🔥 Check access: owner OR assigned lawyer's user ID
+  const hasAccess = 
+    caseData.userId._id.toString() === req.user.id ||
+    (caseData.lawyerId && caseData.lawyerId.userId && caseData.lawyerId.userId._id.toString() === req.user.id) ||
+    req.user.role === 'admin';
+
+  if (!hasAccess) {
     return next(new AppError('Not authorized to view this case', 403));
   }
 
   const documents = await CaseDocument.find({ caseId: caseData._id });
   const aiAnalysis = await AIAnalysis.find({ caseId: caseData._id }).sort({ createdAt: -1 });
 
-  apiResponse(res, 200, 'Case fetched', { 
-    case: caseData, 
-    documents, 
-    aiAnalysis: aiAnalysis[0] || null 
+  apiResponse(res, 200, 'Case fetched', {
+    case: caseData,
+    documents,
+    aiAnalysis: aiAnalysis[0] || null
   });
 });
 
@@ -133,10 +191,20 @@ const deleteCase = catchAsync(async (req, res, next) => {
 });
 
 // Upload documents to case
+
 const uploadDocuments = catchAsync(async (req, res, next) => {
   const caseData = await Case.findById(req.params.id);
+  
   if (!caseData) {
     return next(new AppError('Case not found', 404));
+  }
+
+  // 🔥 PERMISSION CHECK: Only case owner OR assigned lawyer
+  const isOwner = caseData.userId.toString() === req.user.id;
+  const isAssignedLawyer = caseData.lawyerId && caseData.lawyerId.toString() === req.user.id;
+  
+  if (!isOwner && !isAssignedLawyer) {
+    return next(new AppError('You do not have permission to upload documents for this case', 403));
   }
 
   if (!req.files || req.files.length === 0) {
@@ -189,15 +257,24 @@ const uploadDocuments = catchAsync(async (req, res, next) => {
 
   apiResponse(res, 201, 'Documents uploaded', { documents: uploadedDocs });
 });
-
 // AI analyze case
+
+
 const analyzeCaseAI = catchAsync(async (req, res, next) => {
   const caseData = await Case.findById(req.params.id);
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
 
-  if (caseData.userId.toString() !== req.user.id) {
+  const isOwner = caseData.userId.toString() === req.user.id;
+
+  let isAssignedLawyer = false;
+  if (caseData.lawyerId) {
+    const lawyerProfile = await Lawyer.findById(caseData.lawyerId);
+    isAssignedLawyer = lawyerProfile?.userId.toString() === req.user.id;
+  }
+
+  if (!isOwner && !isAssignedLawyer) {
     return next(new AppError('Not authorized', 403));
   }
 
@@ -225,66 +302,34 @@ const analyzeCaseAI = catchAsync(async (req, res, next) => {
 });
 
 // Get lawyer matches for case
-// const getLawyerMatches = catchAsync(async (req, res, next) => {
-//   const caseData = await Case.findById(req.params.id);
-//   if (!caseData) {
-//     return next(new AppError('Case not found', 404));
-//   }
-
-//   const lawyers = await Lawyer.find({
-//     verificationStatus: 'verified',
-//     isAvailable: true,
-//     specializations: { $in: [caseData.category] },
-//     $or: [
-//       { practiceCities: caseData.city },
-//       { practiceCities: caseData.state }
-//     ]
-//   })
-//   .populate('userId', 'name avatar')
-//   .sort({ 'stats.rating': -1, 'stats.completedCases': -1 })
-//   .limit(5);
-
-//   apiResponse(res, 200, 'Lawyer matches fetched', { 
-//     lawyers, 
-//     totalMatches: lawyers.length 
-//   });
-// });
-// Get lawyer matches for case
 const getLawyerMatches = catchAsync(async (req, res, next) => {
   const caseData = await Case.findById(req.params.id);
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
 
-  console.log('🔍 Case category:', caseData.category);
-  console.log('🔍 Case city:', caseData.city);
-  console.log('🔍 Case state:', caseData.state);
-
+  // 🔥 SABHI VERIFIED LAWYERS DIKHAO — CHAHE CATEGORY KUCH BHI HO
   const lawyers = await Lawyer.find({
     verificationStatus: 'verified',
-    isAvailable: true,
-    specializations: { $in: [caseData.category] },
-    $or: [
-      { practiceCities: caseData.city },
-      { practiceCities: caseData.state }
-    ]
+    isAvailable: true
+    // ❌ specializations: { $in: [caseData.category.toLowerCase()] }  // 🔥 FILTER HATAO
   })
   .populate('userId', 'name avatar')
   .sort({ 'stats.rating': -1, 'stats.completedCases': -1 })
-  .limit(5);
+  .limit(20);
 
-  console.log('🔍 Lawyers found:', lawyers.length);
-
-  apiResponse(res, 200, 'Lawyer matches fetched', { 
-    lawyers, 
-    totalMatches: lawyers.length 
+  apiResponse(res, 200, 'Lawyer matches fetched', {
+    lawyers,
+    totalMatches: lawyers.length,
+    category: caseData.category  // Client ko pata chalega kis category ka case hai
   });
 });
+
 // Select lawyer for case
 const selectLawyer = catchAsync(async (req, res, next) => {
   const { lawyerId } = req.body;
   const caseData = await Case.findById(req.params.id);
-  
+
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
@@ -315,7 +360,7 @@ const selectLawyer = catchAsync(async (req, res, next) => {
 const lawyerResponse = catchAsync(async (req, res, next) => {
   const { action } = req.body;
   const caseData = await Case.findById(req.params.id);
-  
+
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
@@ -325,34 +370,43 @@ const lawyerResponse = catchAsync(async (req, res, next) => {
     return next(new AppError('Not authorized for this case', 403));
   }
 
-  if (action === 'accept') {
-    caseData.status = 'in_progress';
-    await caseData.save();
 
-    lawyer.stats.activeCases += 1;
-    await lawyer.save();
 
-    emitToUser(caseData.userId.toString(), 'lawyer_accepted', {
-      caseId: caseData._id,
-      message: 'Lawyer has accepted your case!'
-    });
+if (action === 'accept') {
+  caseData.status = 'in_progress';
+  await caseData.save();
 
-    apiResponse(res, 200, 'Case accepted', { case: caseData });
-  } else {
-    caseData.lawyerId = null;
-    caseData.status = 'ai_analyzed';
-    await caseData.save();
+  lawyer.stats.activeCases += 1;
+  await lawyer.save();
 
-    emitToUser(caseData.userId.toString(), 'lawyer_rejected', {
-      caseId: caseData._id,
-      message: 'Lawyer rejected. Please select another lawyer.'
-    });
+  emitToUser(caseData.userId.toString(), 'lawyer_accepted', {
+    caseId: caseData._id,
+    message: 'Lawyer has accepted your case!'
+  });
 
-    apiResponse(res, 200, 'Case rejected. User notified.');
-  }
+  // Email bhejo
+  const populatedCase = await Case.findById(caseData._id).populate('userId', 'name email');
+  const lawyerUser = await User.findById(req.user.id);
+
+if (populatedCase.userId?.email) {
+  console.log('📧 Attempting to send email to:', populatedCase.userId.email);
+const emailResult = await sendEmail(
+  populatedCase.userId.email,
+  
+    `Aapka case accept ho gaya — ${caseData.caseNumber}`,
+    `<h2>Namaste ${populatedCase.userId.name},</h2>
+     <p><strong>${lawyerUser.name}</strong> ne aapka case "${caseData.title}" accept kar liya hai.</p>
+     <p>Case Number: ${caseData.caseNumber}</p>`
+  );
+  console.log('📧 Email send result:', emailResult);
+}
+
+  apiResponse(res, 200, 'Case accepted', { case: caseData });
+}
 });
 
 
+// Summarize a single PDF document
 const summarizeDocumentAI = catchAsync(async (req, res, next) => {
   const { id, docId } = req.params;
 
@@ -373,6 +427,8 @@ const summarizeDocumentAI = catchAsync(async (req, res, next) => {
 
   apiResponse(res, 200, 'Document summarized', { document: doc });
 });
+
+// Translate case title/description/summary
 const translateCase = catchAsync(async (req, res, next) => {
   const { lang } = req.body;
   if (!lang) {
@@ -401,56 +457,68 @@ const translateCase = catchAsync(async (req, res, next) => {
     description: translatedDescription,
     summary: translatedSummary
   });
-  
-// @desc    Update case status
-// @route   PUT /api/v1/cases/:id/status
-// @access  Private
-const updateCaseStatus = catchAsync(async (req, res, next) => {
-  const { status, notes } = req.body;
-  
+});
+// 🔥 NEW: Turant call/video request bhejo — bina booking/payment ke
+const requestCall = catchAsync(async (req, res, next) => {
+  const { callType } = req.body; // 'voice' ya 'video'
+
   const caseData = await Case.findById(req.params.id)
     .populate('userId', 'name email')
-    .populate('lawyerId', 'name email');
-  
+    .populate({
+      path: 'lawyerId',
+      populate: { path: 'userId', select: 'name email' }
+    });
+
   if (!caseData) {
     return next(new AppError('Case not found', 404));
   }
-  
-  // Update status
-  caseData.status = status;
-  caseData.statusHistory.push({
-    status,
-    notes,
-    changedBy: req.user.id,
-    changedAt: new Date()
+
+  if (!caseData.lawyerId || !caseData.lawyerId.userId) {
+    return next(new AppError('Is case par abhi koi lawyer assign nahi hai', 400));
+  }
+
+  const isOwner = caseData.userId._id.toString() === req.user.id;
+  const isAssignedLawyer = caseData.lawyerId.userId._id.toString() === req.user.id;
+
+  if (!isOwner && !isAssignedLawyer) {
+    return next(new AppError('Not authorized', 403));
+  }
+
+  // Jo request bhej raha hai, aur jisko request jaani hai
+  const requester = isOwner ? caseData.userId : caseData.lawyerId.userId;
+  const recipient = isOwner ? caseData.lawyerId.userId : caseData.userId;
+
+  const callLabel = callType === 'video' ? 'Video Call' : 'Voice Call';
+
+  if (recipient?.email) {
+    console.log('📧 Attempting to send call request email to:', recipient.email);
+    const emailResult = await sendEmail(
+      recipient.email,
+      `📞 ${callLabel} Request — ${caseData.title}`,
+      `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+         <h2 style="color: #a9762f;">⚖️ Nyaya Sahayak</h2>
+         <p>Namaste <strong>${recipient.name}</strong>,</p>
+         <p><strong>${requester.name}</strong> aapse <strong>${callLabel}</strong> par baat karna chahte hain, case "<strong>${caseData.title}</strong>" (${caseData.caseNumber}) ke baare mein.</p>
+         <p>Kripya platform par login karke chat section se call schedule/join karein.</p>
+         <div style="margin: 20px 0;">
+           <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/cases/${caseData._id}"
+              style="background: #a9762f; color: #fff; padding: 10px 24px; text-decoration: none; border-radius: 6px; font-weight: 600;">
+             View Case
+           </a>
+         </div>
+         <p style="font-size: 12px; color: #7f8c8d;">Ye automated notification hai — is email ka reply na karein.</p>
+       </div>`
+    );
+    console.log('📧 Call request email result:', emailResult);
+  }
+
+  emitToUser(recipient._id.toString(), 'call_request_received', {
+    caseId: caseData._id,
+    fromName: requester.name,
+    callType
   });
-  await caseData.save();
-  
-  // 🔥 Get news briefing for this category
-  const newsBriefing = await getNewsBriefing(caseData.category);
-  
-  // 🔥 Send email to client
-  if (caseData.userId?.email) {
-    await sendCaseUpdateDigest(
-      caseData.userId.email,
-      caseData.userId.name,
-      caseData,
-      newsBriefing
-    );
-  }
-  
-  // 🔥 Send email to lawyer (if assigned)
-  if (caseData.lawyerId?.email) {
-    await sendCaseUpdateDigest(
-      caseData.lawyerId.email,
-      caseData.lawyerId.name,
-      caseData,
-      newsBriefing
-    );
-  }
-  
-  apiResponse(res, 200, 'Case status updated and email sent', { case: caseData });
-});
+
+  apiResponse(res, 200, 'Call request sent successfully');
 });
 module.exports = {
   createCase,
@@ -464,7 +532,6 @@ module.exports = {
   selectLawyer,
   lawyerResponse,
   summarizeDocumentAI,
-    translateCase,
-    // updateCaseStatus
+  translateCase,
+  requestCall 
 };
-

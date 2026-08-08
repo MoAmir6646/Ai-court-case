@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Navbar — Nyaya Sahayak
+   Light theme — clean, professional legal platform look
+   ========================================================================== */
+
+.navbar {
+  --nb-bg: #f5efe0;
+  --nb-border: rgba(0, 0, 0, 0.08);
+
+  --nb-accent: #a9762f;
+  --nb-accent-light: #c99a52;
+
+  --nb-red: #c0392b;
+  --nb-red-bg: rgba(192, 57, 43, 0.1);
+
+  --nb-title: #1f2430;
+  --nb-text: #4a4f5c;
+  --nb-muted: #7a7f8c;
+  --nb-surface: #f1efe9;
+
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--nb-bg);
+  border-bottom: 1px solid var(--nb-border);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.04);
+
+  
+}
+
+.navbar__container {
+  max-width: 1280px;
+  margin: 0 auto;
+  min-height: 68px;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* ---------- Brand ---------- */
+
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--nb-title);
+}
+
+.navbar__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--nb-accent);
+  color: #ffffff;
+  transition: transform 0.25s ease;
+}
+
+.navbar__brand:hover .navbar__brand-icon {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.navbar__brand-name {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--nb-title);
+}
+
+/* ---------- Desktop links ---------- */
+
+.navbar__links {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  gap: 2px;
+}
+
+.navbar__link {
+  position: relative;
+  padding: 9px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--nb-text);
+  text-decoration: none;
+  border-radius: 7px;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 1.5px;
+  background: var(--nb-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.navbar__link:hover {
+  color: var(--nb-title);
+  background: var(--nb-surface);
+}
+
+.navbar__link:hover::after {
+  transform: scaleX(1);
+}
+
+.navbar__link--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navbar__link--lawyer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  border: 1px solid rgba(169, 118, 47, 0.35);
+  color: var(--nb-accent);
+}
+
+.navbar__link--lawyer:hover {
+  background: rgba(169, 118, 47, 0.1);
+  color: var(--nb-accent);
+}
+
+/* ---------- Role badge ---------- */
+
+.navbar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin: 0 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.navbar__badge--admin {
+  color: var(--nb-red);
+  background: var(--nb-red-bg);
+}
+
+.navbar__badge--lawyer {
+  color: var(--nb-accent);
+  background: rgba(169, 118, 47, 0.12);
+}
+
+.navbar__badge--user {
+  color: var(--nb-text);
+  background: var(--nb-surface);
+}
+
+/* ---------- Divider + user ---------- */
+
+.navbar__divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 8px;
+  background: var(--nb-border);
+}
+
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.navbar__user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--nb-accent);
+}
+
+.navbar__user-name {
+  font-size: 0.85rem;
+  color: var(--nb-muted);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Sign out ---------- */
+
+.navbar__signout {
+  margin-left: 8px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--nb-title);
+  background: transparent;
+  border: 1px solid var(--nb-border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.navbar__signout:hover {
+  background: var(--nb-surface);
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
+/* ---------- CTA ---------- */
+
+.navbar__cta {
+  margin-left: 8px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--nb-accent);
+  border-radius: 7px;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(169, 118, 47, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.navbar__cta:hover {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 4px 16px rgba(169, 118, 47, 0.34);
+}
+
+/* ---------- Mobile toggle ---------- */
+
+.navbar__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--nb-title);
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.navbar__toggle:hover {
+  background: var(--nb-surface);
+}
+
+/* ---------- Mobile drawer ---------- */
+
+.navbar__mobile {
+  max-height: 0;
+  overflow: hidden;
+  border-top: 1px solid transparent;
+  background: var(--nb-bg);
+  transition: max-height 0.3s ease, border-color 0.3s ease;
+}
+
+.navbar__mobile--open {
+  max-height: 480px;
+  border-top-color: var(--nb-border);
+}
+
+.navbar__mobile-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 24px 22px;
+}
+
+.navbar__mobile-link {
+  padding: 11px 4px;
+  font-size: 0.9rem;
+  color: var(--nb-text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--nb-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar__mobile-link--lawyer {
+  color: var(--nb-accent);
+  font-weight: 500;
+}
+
+.navbar__mobile-link--cta {
+  color: var(--nb-accent);
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.navbar__mobile-signout {
+  margin-top: 6px;
+  padding: 10px 4px;
+  text-align: left;
+  font-size: 0.9rem;
+  color: var(--nb-text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.navbar__badge--mobile {
+  width: fit-content;
+  margin: 4px 0 6px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 768px) {
+  .navbar__links {
+    display: flex;
+  }
+
+  .navbar__toggle {
+    display: none;
+  }
+
+  .navbar__mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 768px) {
+  .navbar__link {
+    padding: 8px 8px;
+    font-size: 0.8rem;
+  }
+
+  .navbar__badge {
+    padding: 5px 9px;
+    font-size: 0.66rem;
+  }
+
+  .navbar__signout,
+  .navbar__cta {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+
+  .navbar__user-name {
+    max-width: 80px;
+  }
+}
+/* Add this snippet to your existing Navbar.css — layout for the
+   theme toggle row inside the mobile menu. */
+
+.navbar__mobile-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--app-border, rgba(0,0,0,0.08));
+}
+
+.navbar__mobile-theme-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-muted, #7a7f8c);
+}
+
+/* ---------- Site-wide overflow fix (since global.css was removed) ---------- */
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}

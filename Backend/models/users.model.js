@@ -36,8 +36,10 @@ const userSchema = new mongoose.Schema({
     device: String,
     timestamp: { type: Date, default: Date.now }
   }],
-  isDeleted: { type: Boolean, default: false },
-  deletedAt: { type: Date }
+isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date },
+  passwordResetToken: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false }
 }, { timestamps: true });
 
 userSchema.index({ email: 1 });

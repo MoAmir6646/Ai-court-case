@@ -35,7 +35,8 @@ const consultationSchema = new mongoose.Schema({
   rating: {
     score: { type: Number, min: 1, max: 5 },
     review: { type: String },
-    createdAt: { type: Date }
+    createdAt: { type: Date },
+  isHidden: { type: Boolean, default: false }
   },
   remindersSent: [{
     type: { type: String, enum: ['email', 'sms', 'push'] },

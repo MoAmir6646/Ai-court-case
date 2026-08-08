@@ -1,6 +1,9 @@
 import { useEffect, useState, useRef } from "react";
-import { useParams } from "react-router-dom";
+import CaseRoom from "../components/CaseRoom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useAuth } from '../hooks/useAuth';
+import CaseProgressTracker from "../components/CaseProgressTracker";
 import {
   Sparkles,
   ScrollText,
@@ -12,12 +15,16 @@ import {
   Newspaper,
   Languages,
   FileSearch,
+  Star,
 } from "lucide-react";
-import { caseService } from "../services/caseService";
+
+import { caseService, consultationService } from "../services/caseService";
 import StatusBadge from "../components/StatusBadge";
 import LawyerCard from "../components/LawyerCard";
 import AILoader from "../components/AILoader";
 import IPCReferenceCard from "../components/IPCReferenceCard";
+import "./CaseDetail.css";
+
 
 const LANGUAGES = [
   { code: "hi", label: "हिंदी (Hindi)" },
@@ -31,14 +38,37 @@ const LANGUAGES = [
   { code: "en", label: "English" },
 ];
 
+
+// JWT payload decode
+function getCurrentUserId() {
+  const token = localStorage.getItem("token");
+
+  if (!token) return null;
+
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return payload.id;
+  } catch {
+    return null;
+  }
+}
+
+
 export default function CaseDetail() {
+
   const { id } = useParams();
+
+  const navigate = useNavigate();
+
+  const { user } = useAuth();
+
   const [data, setData] = useState(null);
   const [matches, setMatches] = useState([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [summarizingDoc, setSummarizingDoc] = useState(null);
 
+  const [withdrawing, setWithdrawing] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [translated, setTranslated] = useState(null);
   const [targetLang, setTargetLang] = useState("hi");
@@ -46,12 +76,37 @@ export default function CaseDetail() {
   const [searched, setSearched] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const inputRef = useRef(null);
+  const [loadError, setLoadError] = useState(null);
+
+  const [consultation, setConsultation] = useState(null);
+  const [ratingScore, setRatingScore] = useState(0);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [reviewText, setReviewText] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
 
   const load = () =>
-    caseService.getById(id).then((res) => setData(res.data.data));
+    caseService
+      .getById(id)
+      .then((res) => setData(res.data.data))
+      .catch((err) => {
+        console.error("Case load failed:", err);
+        setLoadError(err.response?.data?.message || "Case load nahi ho paya");
+      });
+
+  const loadConsultation = () => {
+    consultationService.getMyConsultations().then((res) => {
+      const list = res.data.data.consultations || [];
+      const match = list.find((c) => {
+        const cid = c.caseId?._id || c.caseId;
+        return cid?.toString() === id;
+      });
+      setConsultation(match || null);
+    }).catch(() => {});
+  };
 
   useEffect(() => {
     load();
+    loadConsultation();
   }, [id]);
 
   const handleAnalyze = async () => {
@@ -72,18 +127,19 @@ export default function CaseDetail() {
     setMatches(res.data.data.lawyers);
     setSearched(true);
   };
- const handleSelectLawyer = async (lawyerId) => {
-  setSelecting(true)
-  try {
-    await caseService.selectLawyer(id, lawyerId)
-    toast.success('Lawyer selected! Request bhej diya gaya hai.')
-    await load()
-  } catch (err) {
-    toast.error(err.response?.data?.message || 'Lawyer select nahi ho paya')
-  } finally {
-    setSelecting(false)
-  }
-}
+
+  const handleSelectLawyer = async (lawyerId) => {
+    setSelecting(true);
+    try {
+      await caseService.selectLawyer(id, lawyerId);
+      toast.success("Lawyer selected! Request bhej diya gaya hai.");
+      await load();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Lawyer select nahi ho paya");
+    } finally {
+      setSelecting(false);
+    }
+  };
 
   const handleAddDocuments = async (fileList) => {
     if (!fileList.length) return;
@@ -130,45 +186,114 @@ export default function CaseDetail() {
     }
   };
 
+  const handleWithdrawCase = async () => {
+    if (!window.confirm("Are you sure you want to withdraw this case? This action cannot be undone.")) {
+      return;
+    }
+    setWithdrawing(true);
+    try {
+      await caseService.delete(id);
+      toast.success("Case withdrawn successfully");
+      navigate("/dashboard");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to withdraw case");
+    } finally {
+      setWithdrawing(false);
+    }
+  };
+
+  const handleSubmitRating = async () => {
+    if (!ratingScore) {
+      toast.error("Kripya star select karein");
+      return;
+    }
+    setSubmittingRating(true);
+    try {
+      await consultationService.rate(consultation._id, ratingScore, reviewText);
+      toast.success("Rating submit ho gayi, dhanyawad!");
+      loadConsultation();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Rating submit nahi ho payi");
+    } finally {
+      setSubmittingRating(false);
+    }
+  };
+
+  const handleCompleteConsultation = async () => {
+    try {
+      await consultationService.complete(consultation._id);
+      toast.success("Consultation complete ho gayi");
+      loadConsultation();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Complete nahi ho paya");
+    }
+  };
+
   const formatSize = (bytes) =>
     bytes < 1024 * 1024
       ? `${(bytes / 1024).toFixed(0)} KB`
       : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
+  if (loadError)
+    return (
+      <div className="case-detail">
+        <p className="case-detail__error">{loadError}</p>
+      </div>
+    );
+
   if (!data)
     return (
-      <div className="max-w-5xl mx-auto px-6 py-12">
+      <div className="case-detail">
         <AILoader label="Loading case…" />
       </div>
     );
 
   const { case: c, documents, aiAnalysis } = data;
 
+  const getLawyerUserId = () => {
+    if (!c.lawyerId) return null;
+    if (c.lawyerId.userId) {
+      return typeof c.lawyerId.userId === "object"
+        ? c.lawyerId.userId._id
+        : c.lawyerId.userId;
+    }
+    return c.lawyerId._id;
+  };
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12">
-      <div className="flex items-start justify-between mb-2">
-        <span className="docket-stamp">{c.caseNumber}</span>
-        <StatusBadge status={c.status} />
+    <div className="case-detail">
+      <div className="case-detail__header-row">
+        <span className="case-detail__docket">{c.caseNumber}</span>
+        <div className="case-detail__header-actions">
+          <StatusBadge status={c.status} />
+          {user?.role === "user" && !["resolved", "closed"].includes(c.status) && (
+            <button
+              onClick={handleWithdrawCase}
+              disabled={withdrawing}
+              className="case-detail__withdraw-btn"
+            >
+              {withdrawing ? "Withdrawing…" : "Withdraw case"}
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Title/description — translate ho to translated version dikhao */}
-      <h1 className="font-display text-3xl mt-3 mb-2">
+      <h1 className="case-detail__title">
         {translated?.title || c.title}
       </h1>
-      <p className="text-[var(--color-slate)] mb-4">
+      <p className="case-detail__description">
         {translated?.description || c.description}
       </p>
 
-      {/* Translate control */}
-      <div className="flex items-center gap-2 mb-8">
-        <Languages size={15} className="text-[var(--color-slate)]" />
+      <div className="case-detail__translate-bar">
+        <Languages size={15} className="case-detail__translate-icon" />
         <select
           value={targetLang}
           onChange={(e) => {
             setTargetLang(e.target.value);
             setTranslated(null);
           }}
-          className="input-field !py-1.5 !w-auto !text-xs"
+          className="case-detail__lang-select"
         >
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
@@ -179,7 +304,7 @@ export default function CaseDetail() {
         <button
           onClick={handleTranslate}
           disabled={translating}
-          className="btn-outline !py-1.5 !px-3 !text-xs"
+          className="case-detail__translate-btn"
         >
           {translating
             ? "Translating…"
@@ -190,26 +315,27 @@ export default function CaseDetail() {
         {translated && (
           <button
             onClick={() => setTranslated(null)}
-            className="btn-ghost !py-1.5 !px-3 !text-xs"
+            className="case-detail__show-original-btn"
           >
             Show original
           </button>
         )}
       </div>
-      <IPCReferenceCard text={`${c.title} ${c.description}`} />
-      {/* Documents section */}
-      <div className="surface p-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <FileText size={17} className="text-[var(--color-navy)]" />
-            <h3 className="font-display text-lg">
+
+      <IPCReferenceCard caseDescription={`${c.title} ${c.description}`} />
+
+      <div className="case-detail__section">
+        <div className="case-detail__section-header">
+          <div className="case-detail__section-title-row">
+            <FileText size={17} className="case-detail__section-icon" />
+            <h3 className="case-detail__section-title">
               Documents ({documents?.length || 0})
             </h3>
           </div>
           <button
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="btn-outline !py-2 !px-3 !text-xs"
+            className="case-detail__upload-btn"
           >
             <Plus size={14} /> {uploading ? "Uploading…" : "Add documents"}
           </button>
@@ -218,58 +344,46 @@ export default function CaseDetail() {
             type="file"
             multiple
             accept="image/*,.pdf,.doc,.docx"
-            className="hidden"
+            className="case-detail__hidden-input"
             onChange={(e) => handleAddDocuments(e.target.files)}
           />
         </div>
 
         {!documents || documents.length === 0 ? (
-          <p className="text-sm text-[var(--color-slate-light)]">
+          <p className="case-detail__empty-text">
             No documents uploaded yet.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="case-detail__doc-list">
             {documents.map((doc) => (
-              <div
-                key={doc._id}
-                className="p-3 bg-[var(--color-paper)] rounded-md"
-              >
-                <div className="flex items-center gap-3">
-                  <a
-                    href={doc.url}
+              <div key={doc._id} className="case-detail__doc-item">
+                <div className="case-detail__doc-row">
+                  
+                  <a href={doc.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-70"
+                    className="case-detail__doc-link"
                   >
                     {doc.mimeType?.startsWith("image/") ? (
-                      <Image
-                        size={16}
-                        className="text-[var(--color-navy)] shrink-0"
-                      />
+                      <Image size={16} className="case-detail__doc-icon" />
                     ) : (
-                      <FileText
-                        size={16}
-                        className="text-[var(--color-navy)] shrink-0"
-                      />
+                      <FileText size={16} className="case-detail__doc-icon" />
                     )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm truncate">{doc.originalName}</p>
-                      <p className="text-[11px] text-[var(--color-slate-light)] capitalize">
+                    <div className="case-detail__doc-info">
+                      <p className="case-detail__doc-name">{doc.originalName}</p>
+                      <p className="case-detail__doc-meta">
                         {doc.documentType?.replace("_", " ")} ·{" "}
                         {formatSize(doc.size)}
                       </p>
                     </div>
                   </a>
-                  <Download
-                    size={14}
-                    className="text-[var(--color-slate-light)] shrink-0"
-                  />
+                  <Download size={14} className="case-detail__doc-download" />
                   {doc.mimeType === "application/pdf" &&
                     !doc.aiAnalysis?.summary && (
                       <button
                         onClick={() => handleSummarizeDoc(doc._id)}
                         disabled={summarizingDoc === doc._id}
-                        className="btn-ghost !py-1 !px-2 !text-xs shrink-0"
+                        className="case-detail__summarize-btn"
                       >
                         <FileSearch size={13} />{" "}
                         {summarizingDoc === doc._id ? "…" : "Summarize"}
@@ -277,12 +391,9 @@ export default function CaseDetail() {
                     )}
                 </div>
                 {doc.aiAnalysis?.summary && (
-                  <div className="mt-2.5 pt-2.5 border-t border-[var(--color-border)] flex items-start gap-2">
-                    <Sparkles
-                      size={12}
-                      className="text-[var(--color-brass)] mt-0.5 shrink-0"
-                    />
-                    <p className="text-xs text-[var(--color-ink)] leading-relaxed">
+                  <div className="case-detail__doc-summary">
+                    <Sparkles size={12} className="case-detail__doc-summary-icon" />
+                    <p className="case-detail__doc-summary-text">
                       {doc.aiAnalysis.summary}
                     </p>
                   </div>
@@ -294,53 +405,47 @@ export default function CaseDetail() {
       </div>
 
       {!aiAnalysis ? (
-        <div className="surface p-8 text-center mb-8">
-          <Sparkles
-            size={26}
-            className="mx-auto text-[var(--color-brass)] mb-3"
-          />
-          <h3 className="font-display text-lg mb-2">Run AI analysis</h3>
-          <p className="text-sm text-[var(--color-slate)] mb-5">
+        <div className="case-detail__analysis-empty">
+          <Sparkles size={26} className="case-detail__analysis-empty-icon" />
+          <h3 className="case-detail__analysis-empty-title">Run AI analysis</h3>
+          <p className="case-detail__analysis-empty-desc">
             Get a plain-language summary, relevant laws, and a legal news
             briefing.
           </p>
           <button
             onClick={handleAnalyze}
             disabled={analyzing}
-            className="btn-brass"
+            className="case-detail__analyze-btn"
           >
             {analyzing ? "Analyzing…" : "Analyze this case"}
           </button>
           {analyzing && <AILoader label="Reading through relevant law…" />}
         </div>
       ) : (
-        <div className="surface p-6 mb-8 space-y-6">
-          <div className="flex items-center gap-2">
-            <Sparkles size={17} className="text-[var(--color-brass)]" />
-            <h3 className="font-display text-lg">AI Case Summary</h3>
+        <div className="case-detail__analysis">
+          <div className="case-detail__analysis-header">
+            <Sparkles size={17} className="case-detail__section-icon" />
+            <h3 className="case-detail__section-title">AI Case Summary</h3>
           </div>
-          <p className="text-sm text-[var(--color-ink)] leading-relaxed">
+          <p className="case-detail__analysis-summary">
             {translated?.summary || aiAnalysis.output?.summary}
           </p>
 
           {aiAnalysis.output?.relevantLaws?.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <ScrollText size={15} className="text-[var(--color-slate)]" />
-                <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-slate)]">
+            <div className="case-detail__law-block">
+              <div className="case-detail__subsection-header">
+                <ScrollText size={15} className="case-detail__subsection-icon" />
+                <h4 className="case-detail__subsection-title">
                   Relevant Law
                 </h4>
               </div>
-              <div className="space-y-2">
+              <div className="case-detail__law-list">
                 {aiAnalysis.output.relevantLaws.map((law, i) => (
-                  <div
-                    key={i}
-                    className="p-3 bg-[var(--color-navy-50)] rounded-md"
-                  >
-                    <p className="text-sm font-semibold">
+                  <div key={i} className="case-detail__law-item">
+                    <p className="case-detail__law-name">
                       {law.act} — {law.section}
                     </p>
-                    <p className="text-xs text-[var(--color-slate)] mt-0.5">
+                    <p className="case-detail__law-desc">
                       {law.description}
                     </p>
                   </div>
@@ -350,48 +455,48 @@ export default function CaseDetail() {
           )}
 
           {aiAnalysis.output?.riskAssessment && (
-            <div className="flex items-center gap-4 p-4 bg-[var(--color-paper)] rounded-md">
-              <div className="text-2xl font-display text-[var(--color-navy)]">
+            <div className="case-detail__risk-box">
+              <div className="case-detail__risk-score">
                 {aiAnalysis.output.riskAssessment.score}%
               </div>
-              <p className="text-xs text-[var(--color-slate)]">
+              <p className="case-detail__risk-text">
                 {aiAnalysis.output.riskAssessment.recommendation}
               </p>
             </div>
           )}
 
           {aiAnalysis.output?.relatedNews?.briefing && (
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Newspaper size={15} className="text-[var(--color-slate)]" />
-                <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-slate)]">
+            <div className="case-detail__news-block">
+              <div className="case-detail__subsection-header">
+                <Newspaper size={15} className="case-detail__subsection-icon" />
+                <h4 className="case-detail__subsection-title">
                   Legal Landscape Briefing
                 </h4>
               </div>
-              <div className="p-4 bg-[var(--color-navy-50)] rounded-md mb-3">
-                <p className="text-sm text-[var(--color-ink)] leading-relaxed">
+              <div className="case-detail__news-briefing">
+                <p className="case-detail__news-briefing-text">
                   {aiAnalysis.output.relatedNews.briefing}
                 </p>
               </div>
               {aiAnalysis.output.relatedNews.articles?.length > 0 && (
-                <details>
-                  <summary className="text-xs font-medium text-[var(--color-navy)] cursor-pointer">
+                <details className="case-detail__news-details">
+                  <summary className="case-detail__news-summary">
                     Source articles (
                     {aiAnalysis.output.relatedNews.articles.length})
                   </summary>
-                  <div className="mt-2 space-y-2">
+                  <div className="case-detail__news-articles">
                     {aiAnalysis.output.relatedNews.articles.map((news, i) => (
-                      <a
-                        key={i}
+                      
+                       <a key={i}
                         href={news.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="block p-2.5 bg-[var(--color-paper)] rounded-md hover:bg-[var(--color-navy-50)] transition-colors"
+                        className="case-detail__news-article"
                       >
-                        <p className="text-sm text-[var(--color-ink)] line-clamp-1">
+                        <p className="case-detail__news-article-title">
                           {news.title}
                         </p>
-                        <p className="text-[11px] text-[var(--color-slate-light)] mt-0.5">
+                        <p className="case-detail__news-article-source">
                           {news.source}
                         </p>
                       </a>
@@ -402,8 +507,8 @@ export default function CaseDetail() {
             </div>
           )}
 
-          <div className="p-3 bg-[var(--color-crimson)]/5 border border-[var(--color-crimson)]/20 rounded-md">
-            <p className="text-xs text-[var(--color-crimson)]">
+          <div className="case-detail__disclaimer">
+            <p className="case-detail__disclaimer-text">
               ⚠️ Ye AI-generated draft hai. Citations aur legal sections verify
               karna zaroori hai — final decision se pehle apne lawyer se confirm
               karein.
@@ -411,41 +516,62 @@ export default function CaseDetail() {
           </div>
         </div>
       )}
-      <div className="surface p-6">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <Scale size={17} className="text-[var(--color-navy)]" />
-            <h3 className="font-display text-lg">Matched Advocates</h3>
+
+      <div className="case-detail__section">
+        <div className="case-detail__advocates-header">
+          <div className="case-detail__section-title-row">
+            <Scale size={17} className="case-detail__section-icon" />
+            <h3 className="case-detail__section-title">Matched Advocates</h3>
           </div>
           {!searched && !c.lawyerId && (
-            <button
-              onClick={loadMatches}
-              className="btn-outline !py-2 !px-4 !text-xs"
-            >
+            <button onClick={loadMatches} className="case-detail__find-btn">
               Find matches
             </button>
           )}
         </div>
 
         {c.lawyerId ? (
-          <div className="flex items-center gap-2 p-3 bg-[var(--color-verified-light)] rounded-md">
-            <p className="text-sm text-[var(--color-ink)]">
-              Aapne ek advocate select kar liya hai. Case status:{" "}
-              <strong className="capitalize">
-                {c.status.replace("_", " ")}
-              </strong>
-            </p>
+          <div className="case-detail__selected-wrap">
+            <div className="case-detail__selected-box">
+              <p className="case-detail__selected-text">
+                Aapne ek advocate select kar liya hai. Case status:{" "}
+                <strong className="case-detail__selected-status">
+                  {c.status.replace("_", " ")}
+                </strong>
+              </p>
+              {["lawyer_assigned", "in_progress"].includes(c.status) && user?.role === "user" && (
+                <Link
+                  to={`/cases/${id}/book?lawyerId=${c.lawyerId._id}&fee=${c.lawyerId.consultationFee}`}
+                  className="case-detail__book-btn"
+                >
+                  Book Consultation
+                </Link>
+              )}
+            </div>
+
+           <CaseRoom
+              caseId={c._id}
+              token={localStorage.getItem("token")}
+              currentUserId={getCurrentUserId()}
+              receiverId={getLawyerUserId()}
+              isLawyerViewer={user?.role === "lawyer"}
+            />
           </div>
         ) : (
           <>
             {searched && matches.length === 0 && (
-              <p className="text-sm text-[var(--color-slate-light)]">
-                Abhi koi verified lawyer match nahi mila is case ke
-                category/location ke liye. Baad mein dobara try karein.
-              </p>
+              <div className="case-detail__no-matches">
+                <p className="case-detail__no-matches-text">
+                  Abhi koi lawyer aapke case ki specific category/location ke liye match nahi mila.
+                  Agar aapka case urgent hai, aap neeche se koi bhi verified lawyer manually select kar sakte hain.
+                </p>
+                <Link to="/lawyers" className="case-detail__browse-btn">
+                  Saare verified lawyers dekhein
+                </Link>
+              </div>
             )}
             {matches.length > 0 && (
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="case-detail__matches-grid">
                 {matches.map((l) => (
                   <LawyerCard
                     key={l._id}
@@ -459,6 +585,81 @@ export default function CaseDetail() {
           </>
         )}
       </div>
+
+      {user?.role === "user" && consultation && ["confirmed", "in_progress"].includes(consultation.status) && (
+        <div className="case-detail__consult-complete">
+          <div>
+            <p className="case-detail__consult-status">Consultation status: {consultation.status}</p>
+            <p className="case-detail__consult-hint">
+              Consultation ho jaane ke baad "Mark as Complete" click karein.
+            </p>
+          </div>
+          <button onClick={handleCompleteConsultation} className="case-detail__complete-btn">
+            Mark as Complete
+          </button>
+        </div>
+      )}
+
+      {user?.role === "user" && consultation?.status === "completed" && (
+        <div className="case-detail__rating-section">
+          <h3 className="case-detail__rating-title">
+            {consultation.rating?.score ? "Aapki Rating" : "Consultation ko rate karein"}
+          </h3>
+
+          {consultation.rating?.score ? (
+            <div>
+              <div className="case-detail__stars-display">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={22}
+                    className={`case-detail__star ${star <= consultation.rating.score ? "case-detail__star--filled" : ""}`}
+                  />
+                ))}
+              </div>
+              {consultation.rating.review && (
+                <p className="case-detail__review-display">{consultation.rating.review}</p>
+              )}
+            </div>
+          ) : (
+            <div>
+              <div className="case-detail__stars-input">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setRatingScore(star)}
+                    onMouseEnter={() => setRatingHover(star)}
+                    onMouseLeave={() => setRatingHover(0)}
+                    className="case-detail__star-btn"
+                    type="button"
+                  >
+                    <Star
+                      size={28}
+                      className={`case-detail__star ${
+                        star <= (ratingHover || ratingScore) ? "case-detail__star--filled" : ""
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={reviewText}
+                onChange={(e) => setReviewText(e.target.value)}
+                placeholder="Apna experience likhein (optional)…"
+                className="case-detail__review-textarea"
+                rows={3}
+              />
+              <button
+                onClick={handleSubmitRating}
+                disabled={submittingRating}
+                className="case-detail__submit-rating-btn"
+              >
+                {submittingRating ? "Submitting…" : "Rating submit karein"}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
-}
+}  

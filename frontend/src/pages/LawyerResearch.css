@@ -1,0 +1,328 @@
+/* ==========================================================================
+   LawyerResearch — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.research {
+  --rs-bg: #f7f6f3;
+  --rs-panel: #ffffff;
+  --rs-surface: #f1efe9;
+
+  --rs-accent: #a9762f;
+  --rs-accent-light: #c99a52;
+
+  --rs-red: #c0392b;
+  --rs-red-bg: rgba(192, 57, 43, 0.08);
+
+  --rs-border: rgba(0, 0, 0, 0.1);
+
+  --rs-title: #1f2430;
+  --rs-text: #4a4f5c;
+  --rs-muted: #7a7f8c;
+
+  background: var(--rs-bg);
+  min-height: 100vh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 120px;
+}
+
+/* ---------- Header ---------- */
+
+.research__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.research__header-icon {
+  color: var(--rs-accent);
+}
+
+.research__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--rs-title);
+  margin: 0;
+}
+
+.research__subtitle {
+  font-size: 0.85rem;
+  color: var(--rs-muted);
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+
+/* ---------- History ---------- */
+
+.research__history {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.research__exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Query bubble */
+
+.research__query-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.research__query-bubble {
+  max-width: 80%;
+  padding: 10px 16px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--rs-accent);
+  color: #ffffff;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* Answer card */
+
+.research__answer-card {
+  background: var(--rs-panel);
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.research__answer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.research__answer-icon {
+  color: var(--rs-accent);
+}
+
+.research__answer-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.research__answer-text {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--rs-title);
+  margin: 0 0 16px;
+}
+
+/* Applicable laws */
+
+.research__laws-block {
+  margin-bottom: 16px;
+}
+
+.research__laws-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.research__laws-icon {
+  color: var(--rs-muted);
+}
+
+.research__laws-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.research__laws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.research__law-item {
+  padding: 10px 12px;
+  background: var(--rs-surface);
+  border: 1px solid var(--rs-border);
+  border-radius: 9px;
+}
+
+.research__law-act {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rs-title);
+  margin: 0;
+}
+
+.research__law-desc {
+  font-size: 0.72rem;
+  color: var(--rs-muted);
+  margin: 3px 0 0;
+}
+
+/* Verify independently */
+
+.research__verify-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--rs-red-bg);
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: 9px;
+}
+
+.research__verify-icon {
+  flex-shrink: 0;
+  color: var(--rs-red);
+  margin-top: 2px;
+}
+
+.research__verify-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--rs-red);
+  margin: 0 0 4px;
+}
+
+.research__verify-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.72rem;
+  color: var(--rs-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Loading / empty states ---------- */
+
+.research__loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--rs-muted);
+}
+
+.research__loading-icon {
+  color: var(--rs-accent);
+  animation: research-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes research-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.research__empty {
+  background: var(--rs-panel);
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  padding: 44px 24px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.research__empty-icon {
+  color: var(--rs-muted);
+  margin-bottom: 12px;
+}
+
+.research__empty-text {
+  font-size: 0.85rem;
+  color: var(--rs-muted);
+  margin: 0;
+}
+
+/* ---------- Input form ---------- */
+
+.research__input-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  bottom: 24px;
+  background: var(--rs-bg);
+  padding-top: 4px;
+}
+
+.research__input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--rs-title);
+  background: var(--rs-panel);
+  border: 1px solid var(--rs-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.research__input::placeholder {
+  color: var(--rs-muted);
+}
+
+.research__input:focus {
+  border-color: rgba(169, 118, 47, 0.4);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+.research__send-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #ffffff;
+  background: var(--rs-accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.research__send-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 18px rgba(169, 118, 47, 0.36);
+}
+
+.research__send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 480px) {
+  .research {
+    padding: 32px 16px 100px;
+  }
+
+  .research__answer-card {
+    padding: 16px;
+  }
+
+  .research__query-bubble {
+    max-width: 90%;
+  }
+}

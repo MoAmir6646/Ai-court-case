@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 router.use('/auth', require('./auth.routes'));
-router.use('/users', require('./user.routes'));
 router.use('/lawyers', require('./lawyer.routes'));
+router.use('/users', require('./user.routes'));
 router.use('/admin', require('./admin.routes'));
 router.use('/cases', require('./case.routes'));
 router.use('/consultations', require('./consultation.routes'));

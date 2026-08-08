@@ -1,0 +1,127 @@
+.admin-lawyers {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.admin-lawyers__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-lawyers__header-icon {
+  color: #92622a;
+}
+
+.admin-lawyers__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.admin-lawyers__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.admin-lawyers__tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e0d3bd;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.admin-lawyers__tab--active {
+  background: #92622a;
+  color: #fff;
+  border-color: #92622a;
+}
+
+.admin-lawyers__table-wrap {
+  overflow-x: auto;
+  border: 1px solid #eee;
+  border-radius: 12px;
+}
+
+.admin-lawyers__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-lawyers__table th,
+.admin-lawyers__table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+
+.admin-lawyers__table th {
+  background: #faf6ef;
+  font-weight: 600;
+}
+
+.admin-lawyers__muted {
+  color: #999;
+  font-size: 12px;
+}
+
+.admin-lawyers__badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.admin-lawyers__badge--pending { background: #fff4e0; color: #a66a00; }
+.admin-lawyers__badge--under_review { background: #e0eeff; color: #1a56a0; }
+.admin-lawyers__badge--verified { background: #e2f7e6; color: #1a7a34; }
+.admin-lawyers__badge--rejected { background: #fde2e2; color: #b02323; }
+
+.admin-lawyers__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-lawyers__btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-lawyers__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-lawyers__btn--verify {
+  background: #1a7a34;
+  color: #fff;
+}
+
+.admin-lawyers__btn--reject {
+  background: #b02323;
+  color: #fff;
+}
+
+.admin-lawyers__loading,
+.admin-lawyers__empty {
+  text-align: center;
+  padding: 40px 0;
+  color: #888;
+}
+
+.admin-lawyers__empty-icon {
+  margin-bottom: 8px;
+}

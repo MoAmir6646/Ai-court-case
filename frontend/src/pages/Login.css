@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Login — Nyaya Sahayak
+   Light theme — matches Navbar / Register pattern
+   ========================================================================== */
+
+.login {
+  --lg-bg: #f7f6f3;
+  --lg-panel: #ffffff;
+  --lg-surface: #f1efe9;
+  --lg-surface-hover: #e9e6dd;
+
+  --lg-accent: #a9762f;
+  --lg-accent-light: #c99a52;
+
+  --lg-border: rgba(0, 0, 0, 0.1);
+  --lg-border-focus: rgba(169, 118, 47, 0.4);
+
+  --lg-title: #1f2430;
+  --lg-muted: #7a7f8c;
+
+  background: var(--lg-bg);
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+}
+
+.login__wrap {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ---------- Header ---------- */
+
+.login__header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login__header-icon {
+  color: var(--lg-accent);
+  margin-bottom: 10px;
+}
+
+.login__stamp {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: 'Courier New', monospace;
+  color: var(--lg-accent);
+  background: rgba(169, 118, 47, 0.1);
+  border: 1px solid rgba(169, 118, 47, 0.24);
+  border-radius: 999px;
+}
+
+.login__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--lg-title);
+  margin: 0;
+}
+
+.login__subtitle {
+  font-size: 0.85rem;
+  color: var(--lg-muted);
+  margin: 6px 0 0;
+}
+
+/* ---------- Card ---------- */
+
+.login__card {
+  background: var(--lg-panel);
+  border: 1px solid var(--lg-border);
+  border-radius: 16px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+}
+
+.login__card--lawyer {
+  border-color: rgba(169, 118, 47, 0.3);
+}
+
+/* ---------- Fields ---------- */
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--lg-accent);
+}
+
+.login__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.login__forgot-link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--lg-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.login__forgot-link:hover {
+  color: var(--lg-accent);
+}
+
+.login__input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--lg-title);
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.login__input:focus {
+  background: var(--lg-panel);
+  border-color: var(--lg-border-focus);
+  box-shadow: 0 0 0 3px rgba(169, 118, 47, 0.12);
+}
+
+/* ---------- Submit ---------- */
+
+.login__submit {
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--lg-accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(169, 118, 47, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.login__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #8f632a;
+  box-shadow: 0 6px 18px rgba(169, 118, 47, 0.36);
+}
+
+.login__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Footer links ---------- */
+
+.login__footer {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--lg-muted);
+  margin: 20px 0 0;
+}
+
+.login__footer-link {
+  color: var(--lg-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.login__footer-link:hover {
+  color: #8f632a;
+}
+
+.login__switch-portal {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--lg-muted);
+  margin: 12px 0 0;
+}
+
+.login__switch-portal-link {
+  color: var(--lg-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.login__switch-portal-link:hover {
+  color: #8f632a;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 420px) {
+  .login {
+    padding: 40px 16px;
+  }
+
+  .login__card {
+    padding: 20px;
+    border-radius: 12px;
+  }
+}

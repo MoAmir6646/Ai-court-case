@@ -1,12 +1,12 @@
 const mongoose = require('mongoose');
 
 const aiAnalysisSchema = new mongoose.Schema({
-  caseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Case', required: true },
+  caseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Case', required: false },
   documentId: { type: mongoose.Schema.Types.ObjectId, ref: 'CaseDocument' },
   model: { type: String, default: 'gpt-4' },
   version: { type: String },
   type: { 
-    type: String,
+    type: String,  
     enum: [
       'case_summary', 'legal_research', 'document_analysis',
       'risk_assessment', 'judgment_prediction', 'similar_cases',

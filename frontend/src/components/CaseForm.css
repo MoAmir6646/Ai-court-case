@@ -1,0 +1,145 @@
+/* ==========================================================================
+   CaseForm — Nyaya Sahayak
+   Deep Purple + Gold theme — locally scoped variables
+   ========================================================================== */
+
+.case-form {
+  --cf-bg: #1a1030;
+  --cf-card: #241638;
+  --cf-surface: #2b1c47;
+  --cf-surface-hover: #382654;
+
+  --cf-gold: #d4a95a;
+  --cf-gold-light: #eecd8f;
+
+  --cf-border: rgba(238, 205, 143, 0.14);
+  --cf-border-focus: rgba(238, 205, 143, 0.5);
+
+  --cf-title: #f8f4ec;
+  --cf-text: #c9b8e8;
+  --cf-muted: #a89bc4;
+
+  min-height: 100%;
+  padding: 32px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.case-form__card {
+  width: 100%;
+  max-width: 680px;
+  background: var(--cf-card);
+  border: 1px solid var(--cf-border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+}
+
+.case-form__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--cf-title);
+  margin: 0 0 6px;
+}
+
+.case-form__subtitle {
+  font-size: 0.875rem;
+  color: var(--cf-muted);
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+
+/* ---------- Form groups ---------- */
+
+.case-form__group {
+  margin-bottom: 22px;
+}
+
+.case-form__label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cf-gold-light);
+  margin-bottom: 8px;
+}
+
+.case-form__textarea,
+.case-form__input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--cf-title);
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.case-form__textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.case-form__textarea::placeholder,
+.case-form__input::placeholder {
+  color: var(--cf-muted);
+}
+
+.case-form__textarea:focus,
+.case-form__input:focus {
+  background: var(--cf-surface-hover);
+  border-color: var(--cf-border-focus);
+  box-shadow: 0 0 0 3px rgba(212, 169, 90, 0.14);
+}
+
+/* ---------- IPC reference wrapper ---------- */
+
+.case-form__ipc-wrap {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: rgba(212, 169, 90, 0.06);
+  border: 1px dashed var(--cf-border);
+  border-radius: 10px;
+}
+
+/* ---------- Submit button ---------- */
+
+.case-form__submit {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cf-bg);
+  background: linear-gradient(135deg, var(--cf-gold-light), var(--cf-gold));
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(212, 169, 90, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.case-form__submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(212, 169, 90, 0.42);
+}
+
+.case-form__submit:active {
+  transform: translateY(0);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 560px) {
+  .case-form {
+    padding: 20px 14px;
+  }
+
+  .case-form__card {
+    padding: 22px;
+    border-radius: 12px;
+  }
+}

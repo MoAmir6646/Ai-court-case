@@ -1,0 +1,407 @@
+/* ==========================================================================
+   LegalGuide — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.guide {
+  --gd-bg: #f7f6f3;
+  --gd-panel: #ffffff;
+  --gd-surface: #f1efe9;
+  --gd-surface-hover: #e9e6dd;
+
+  --gd-accent: #a9762f;
+  --gd-accent-light: #c99a52;
+
+  --gd-red: #c0392b;
+  --gd-red-bg: rgba(192, 57, 43, 0.08);
+
+  --gd-border: rgba(0, 0, 0, 0.1);
+
+  --gd-title: #1f2430;
+  --gd-text: #4a4f5c;
+  --gd-muted: #7a7f8c;
+
+  background: var(--gd-bg);
+  min-height: 100vh;
+  max-width: 100%;
+  margin: 0;
+  padding: 48px 24px;
+  overflow-x: hidden;
+}
+
+.guide__header-row,
+.guide__subtitle,
+.guide__layout {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Header ---------- */
+
+.guide__header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.guide__header-icon {
+  color: var(--gd-accent);
+}
+
+.guide__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  margin: 0;
+}
+
+.guide__subtitle {
+  font-size: 0.9rem;
+  color: var(--gd-muted);
+  margin: 0 0 32px;
+  max-width: 640px;
+}
+
+/* ---------- Layout ---------- */
+
+.guide__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+/* ---------- Sidebar ---------- */
+
+.guide__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guide__sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  color: var(--gd-text);
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.guide__sidebar-item:hover {
+  background: var(--gd-surface);
+  color: var(--gd-title);
+}
+
+.guide__sidebar-item--active {
+  background: var(--gd-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.guide__sidebar-item--active:hover {
+  background: var(--gd-accent);
+  color: #ffffff;
+}
+
+.guide__sidebar-item-chevron {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+/* ---------- Content area ---------- */
+
+.guide__content {
+  min-width: 0;
+}
+
+.guide__placeholder {
+  background: var(--gd-panel);
+  border: 1px solid var(--gd-border);
+  border-radius: 16px;
+  padding: 64px 24px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.guide__placeholder-icon {
+  color: var(--gd-muted);
+  margin-bottom: 16px;
+}
+
+.guide__placeholder-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  margin: 0 0 8px;
+}
+
+.guide__placeholder-desc {
+  font-size: 0.85rem;
+  color: var(--gd-muted);
+  margin: 0;
+}
+
+.guide__loading {
+  font-size: 0.9rem;
+  color: var(--gd-muted);
+}
+
+.guide__error {
+  padding: 14px 16px;
+  background: var(--gd-red-bg);
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: 10px;
+}
+
+.guide__error-text {
+  font-size: 0.85rem;
+  color: var(--gd-red);
+  margin: 0;
+}
+
+/* ---------- Guide body ---------- */
+
+.guide__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.guide__intro-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  text-transform: capitalize;
+  margin: 0 0 12px;
+}
+
+.guide__intro-text {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--gd-text);
+  margin: 0;
+}
+
+/* ---------- Sections ---------- */
+
+.guide__section {
+  background: var(--gd-panel);
+  border: 1px solid var(--gd-border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.guide__section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.guide__section-header-icon {
+  color: var(--gd-accent);
+}
+
+.guide__section-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  margin: 0;
+}
+
+/* ---------- Lists ---------- */
+
+.guide__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide__list-item {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--gd-text);
+}
+
+.guide__list-bullet {
+  flex-shrink: 0;
+  color: var(--gd-accent);
+}
+
+/* ---------- Applicable laws ---------- */
+
+.guide__laws {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide__law-item {
+  padding: 12px 14px;
+  background: var(--gd-surface);
+  border: 1px solid var(--gd-border);
+  border-radius: 10px;
+}
+
+.guide__law-act {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  margin: 0;
+}
+
+.guide__law-desc {
+  font-size: 0.78rem;
+  color: var(--gd-muted);
+  margin: 4px 0 0;
+}
+
+/* ---------- Steps ---------- */
+
+.guide__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide__step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.guide__step-number {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gd-accent);
+  background: rgba(169, 118, 47, 0.14);
+}
+
+.guide__step-text {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--gd-text);
+}
+
+/* ---------- FAQs ---------- */
+
+.guide__faqs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide__faq-question {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gd-title);
+  margin: 0;
+}
+
+.guide__faq-answer {
+  font-size: 0.85rem;
+  color: var(--gd-text);
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+
+/* ---------- Disclaimer ---------- */
+
+.guide__disclaimer {
+  padding: 12px 14px;
+  background: var(--gd-red-bg);
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: 10px;
+}
+
+.guide__disclaimer-text {
+  font-size: 0.75rem;
+  color: var(--gd-red);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ---------- Language selector ---------- */
+
+.guide__lang-row {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.guide__lang-icon {
+  color: var(--gd-muted);
+  flex-shrink: 0;
+}
+
+.guide__lang-select {
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--gd-title);
+  background: var(--gd-panel);
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.guide__lang-select:focus {
+  border-color: var(--gd-accent);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 768px) {
+  .guide__layout {
+    grid-template-columns: 220px 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .guide {
+    padding: 32px 16px;
+  }
+
+  .guide__section {
+    padding: 18px;
+  }
+
+  .guide__title {
+    font-size: 1.5rem;
+  }
+}

@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Star, BadgeCheck, MapPin, GraduationCap } from 'lucide-react'
 import { lawyerService } from '../services/lawyerService'
+import './LawyerProfile.css'
 
 export default function LawyerProfile() {
   const { id } = useParams()
@@ -11,57 +13,62 @@ export default function LawyerProfile() {
     lawyerService.getById(id).then(res => setLawyer(res.data.data.lawyer))
   }, [id])
 
-  if (!lawyer) return <div className="max-w-4xl mx-auto px-6 py-12 text-[var(--color-slate)]">Loading…</div>
+  if (!lawyer) return <div className="lawyer-profile lawyer-profile--loading">Loading…</div>
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
-      <div className="surface p-8">
-        <div className="flex items-start gap-5">
-          <div className="w-20 h-20 rounded-full bg-[var(--color-navy-50)] flex items-center justify-center font-display text-3xl text-[var(--color-navy)]">
+    <div className="lawyer-profile">
+      <div className="lawyer-profile__card">
+        <div className="lawyer-profile__header">
+          <div className="lawyer-profile__avatar">
             {lawyer.userId?.name?.[0]}
           </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl">{lawyer.userId?.name}</h1>
-              <BadgeCheck size={18} className="text-[var(--color-verified)]" />
+          <div className="lawyer-profile__info">
+            <div className="lawyer-profile__name-row">
+              <h1 className="lawyer-profile__name">{lawyer.userId?.name}</h1>
+              <BadgeCheck size={18} className="lawyer-profile__verified-icon" />
             </div>
-            <p className="text-sm text-[var(--color-slate)] capitalize mt-1">{lawyer.specializations?.join(' · ')}</p>
-            <div className="flex items-center gap-4 mt-3 text-sm">
-              <span className="flex items-center gap-1"><Star size={14} className="text-[var(--color-brass)] fill-[var(--color-brass)]" /> {lawyer.stats?.rating?.toFixed(1) || 'New'} ({lawyer.stats?.totalReviews || 0} reviews)</span>
-              <span className="flex items-center gap-1"><MapPin size={14} /> {lawyer.practiceCities?.join(', ')}</span>
+            <p className="lawyer-profile__specializations">{lawyer.specializations?.join(' · ')}</p>
+            <div className="lawyer-profile__meta">
+              <span className="lawyer-profile__meta-item">
+                <Star size={14} className="lawyer-profile__star" />
+                {lawyer.stats?.rating?.toFixed(1) || 'New'} ({lawyer.stats?.totalReviews || 0} reviews)
+              </span>
+              <span className="lawyer-profile__meta-item">
+                <MapPin size={14} /> {lawyer.practiceCities?.join(', ')}
+              </span>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-display text-[var(--color-ink)]">₹{lawyer.consultationFee}</p>
-            <p className="text-xs text-[var(--color-slate)]">per consultation</p>
+          <div className="lawyer-profile__fee-box">
+            <p className="lawyer-profile__fee">₹{lawyer.consultationFee}</p>
+            <p className="lawyer-profile__fee-label">per consultation</p>
           </div>
         </div>
 
-        {lawyer.bio && <p className="text-sm text-[var(--color-ink)] leading-relaxed mt-6 pt-6 border-t border-[var(--color-border)]">{lawyer.bio}</p>}
+        {lawyer.bio && <p className="lawyer-profile__bio">{lawyer.bio}</p>}
 
-        <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-[var(--color-border)]">
-          <div>
-            <p className="text-xs text-[var(--color-slate)] uppercase font-semibold mb-1">Experience</p>
-            <p className="text-sm font-medium">{lawyer.experienceYears} years</p>
+        <div className="lawyer-profile__stats-row">
+          <div className="lawyer-profile__stat">
+            <p className="lawyer-profile__stat-label">Experience</p>
+            <p className="lawyer-profile__stat-value">{lawyer.experienceYears} years</p>
           </div>
-          <div>
-            <p className="text-xs text-[var(--color-slate)] uppercase font-semibold mb-1">Bar Council</p>
-            <p className="text-sm font-medium">{lawyer.barCouncilState}</p>
+          <div className="lawyer-profile__stat">
+            <p className="lawyer-profile__stat-label">Bar Council</p>
+            <p className="lawyer-profile__stat-value">{lawyer.barCouncilState}</p>
           </div>
-          <div>
-            <p className="text-xs text-[var(--color-slate)] uppercase font-semibold mb-1">Cases Resolved</p>
-            <p className="text-sm font-medium">{lawyer.stats?.completedCases || 0}</p>
+          <div className="lawyer-profile__stat">
+            <p className="lawyer-profile__stat-label">Cases Resolved</p>
+            <p className="lawyer-profile__stat-value">{lawyer.stats?.completedCases || 0}</p>
           </div>
         </div>
 
         {lawyer.education?.length > 0 && (
-          <div className="mt-6 pt-6 border-t border-[var(--color-border)]">
-            <div className="flex items-center gap-2 mb-3">
-              <GraduationCap size={15} className="text-[var(--color-slate)]" />
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-slate)]">Education</h3>
+          <div className="lawyer-profile__education">
+            <div className="lawyer-profile__section-header">
+              <GraduationCap size={15} className="lawyer-profile__section-icon" />
+              <h3 className="lawyer-profile__section-title">Education</h3>
             </div>
             {lawyer.education.map((e, i) => (
-              <p key={i} className="text-sm text-[var(--color-ink)]">{e.degree}, {e.university} ({e.year})</p>
+              <p key={i} className="lawyer-profile__edu-item">{e.degree}, {e.university} ({e.year})</p>
             ))}
           </div>
         )}

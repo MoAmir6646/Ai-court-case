@@ -1,77 +1,11 @@
-// import { useState } from 'react'
-// import { useNavigate } from 'react-router-dom'
-// import { toast } from 'react-toastify'
-// import { caseService } from '../services/caseService'
-
-// const CATEGORIES = ['criminal', 'civil', 'family', 'corporate', 'property', 'tax', 'labor', 'cyber', 'other']
-
-// export default function CaseUpload() {
-//   const [form, setForm] = useState({ title: '', description: '', category: 'civil', city: '', state: '' })
-//   const [loading, setLoading] = useState(false)
-//   const navigate = useNavigate()
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault()
-//     setLoading(true)
-//     try {
-//       const res = await caseService.create(form)
-//       toast.success('Case filed successfully')
-//       navigate(`/cases/${res.data.data.case._id}`)
-//     } catch (err) {
-//       toast.error(err.response?.data?.message || 'Failed to create case')
-//     } finally {
-//       setLoading(false)
-//     }
-//   }
-
-//   return (
-//     <div className="max-w-2xl mx-auto px-6 py-12">
-//       <span className="docket-stamp mb-4 inline-flex">New Filing</span>
-//       <h1 className="font-display text-3xl mb-2">Tell us about your case</h1>
-//       <p className="text-[var(--color-slate)] mb-8">Be as specific as you can — this helps our AI give a more accurate first read.</p>
-
-//       <form onSubmit={handleSubmit} className="surface p-6 space-y-5">
-//         <div>
-//           <label className="label-field">Case title</label>
-//           <input required className="input-field" placeholder="e.g. Property dispute with neighbour over boundary wall"
-//             value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-//         </div>
-//         <div>
-//           <label className="label-field">Category</label>
-//           <select className="input-field capitalize" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-//             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-//           </select>
-//         </div>
-//         <div className="grid grid-cols-2 gap-4">
-//           <div>
-//             <label className="label-field">City</label>
-//             <input className="input-field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-//           </div>
-//           <div>
-//             <label className="label-field">State</label>
-//             <input className="input-field" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
-//           </div>
-//         </div>
-//         <div>
-//           <label className="label-field">Describe what happened</label>
-//           <textarea required rows={6} className="input-field resize-none"
-//             placeholder="Walk us through the situation, dates, and anyone involved…"
-//             value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-//         </div>
-//         <button type="submit" disabled={loading} className="btn-primary w-full">
-//           {loading ? 'Filing case…' : 'Submit case'}
-//         </button>
-//       </form>
-//     </div>
-//   )
-// }
-
-
-import { useState, useRef } from 'react'
+import { useState, useRef ,useEffect} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { UploadCloud, File, X, FileText, Image, AlertCircle } from 'lucide-react'
 import { caseService } from '../services/caseService'
+import CaseRoom from "../components/CaseRoom";
+import { lawyerService } from '../services/lawyerService'
+import './CaseUpload.css'
 
 const CATEGORIES = ['criminal', 'civil', 'family', 'corporate', 'property', 'tax', 'labor', 'cyber', 'other']
 const PRIORITIES = [
@@ -115,6 +49,7 @@ export default function CaseUpload() {
   const [form, setForm] = useState({ title: '', description: '', category: 'civil', priority: 'medium', city: '', state: '' })
   const [files, setFiles] = useState([])
   const [documentType, setDocumentType] = useState('other')
+  const [lawyerAvailability, setLawyerAvailability] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [loading, setLoading] = useState(false)
   const [uploadStage, setUploadStage] = useState('')
@@ -179,110 +114,162 @@ export default function CaseUpload() {
       setUploadStage('')
     }
   }
+// 🔥 NEW: category badalte hi check karo us category me lawyers hain ya nahi
+  useEffect(() => {
+    if (!form.category) return
+    lawyerService.checkAvailability(form.category)
+      .then((res) => setLawyerAvailability(res.data.data))
+      .catch(() => setLawyerAvailability(null))
+  }, [form.category])
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-12">
-      <span className="docket-stamp mb-4 inline-flex">New Filing</span>
-      <h1 className="font-display text-3xl mb-2">Tell us about your case</h1>
-      <p className="text-[var(--color-slate)] mb-8">Be as specific as you can — this helps our AI give a more accurate first read.</p>
+    <div className="case-upload">
+      <span className="case-upload__stamp">New Filing</span>
+      <h1 className="case-upload__title">Tell us about your case</h1>
+      <p className="case-upload__subtitle">Be as specific as you can — this helps our AI give a more accurate first read.</p>
 
-      <form onSubmit={handleSubmit} className="surface p-6 space-y-5">
-        <div>
-          <label className="label-field">Case title</label>
-          <input required className="input-field" placeholder="e.g. Property dispute with neighbour over boundary wall"
-            value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+      <form onSubmit={handleSubmit} className="case-upload__form">
+        <div className="case-upload__field">
+          <label className="case-upload__label">Case title</label>
+          <input
+            required
+            className="case-upload__input"
+            placeholder="e.g. Property dispute with neighbour over boundary wall"
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="label-field">Category</label>
-            <select className="input-field capitalize" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+        <div className="case-upload__row">
+          <div className="case-upload__field">
+            <label className="case-upload__label">Category</label>
+            <select
+              className="case-upload__select"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+            >
               {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-          <div>
-            <label className="label-field">Priority</label>
-            <select className="input-field" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
+          <div className="case-upload__field">
+            <label className="case-upload__label">Priority</label>
+            <select
+              className="case-upload__select"
+              value={form.priority}
+              onChange={(e) => setForm({ ...form, priority: e.target.value })}
+            >
               {PRIORITIES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="label-field">City</label>
-            <input className="input-field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+        <div className="case-upload__row">
+          <div className="case-upload__field">
+            <label className="case-upload__label">City</label>
+            <input
+              className="case-upload__input"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+            />
           </div>
-          <div>
-            <label className="label-field">State</label>
-            <input className="input-field" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+          <div className="case-upload__field">
+            <label className="case-upload__label">State</label>
+            <input
+              className="case-upload__input"
+              value={form.state}
+              onChange={(e) => setForm({ ...form, state: e.target.value })}
+            />
           </div>
         </div>
 
-        <div>
-          <label className="label-field">Describe what happened</label>
-          <textarea required rows={6} className="input-field resize-none"
+        <div className="case-upload__field">
+          <label className="case-upload__label">Describe what happened</label>
+          <textarea
+            required
+            rows={6}
+            className="case-upload__textarea"
             placeholder="Walk us through the situation, dates, and anyone involved…"
-            value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
         </div>
 
         {/* Suggested documents hint — category ke hisaab se badalta hai */}
-        <div className="flex items-start gap-2 p-3 bg-[var(--color-navy-50)] rounded-md">
-          <AlertCircle size={15} className="text-[var(--color-navy)] mt-0.5 shrink-0" />
+        <div className="case-upload__hint">
+          <AlertCircle size={15} className="case-upload__hint-icon" />
           <div>
-            <p className="text-xs font-semibold text-[var(--color-navy)] mb-1">Commonly needed for {form.category} cases:</p>
-            <p className="text-xs text-[var(--color-slate)]">{SUGGESTED_DOCS[form.category]?.join(' · ')}</p>
+            <p className="case-upload__hint-title">Commonly needed for {form.category} cases:</p>
+            <p className="case-upload__hint-text">{SUGGESTED_DOCS[form.category]?.join(' · ')}</p>
           </div>
         </div>
 
+        {/* 🔥 NEW: Lawyer availability warning */}
+        {lawyerAvailability && !lawyerAvailability.hasLawyers && (
+          <div className="case-upload__warning">
+            <AlertCircle size={15} className="case-upload__warning-icon" />
+            <p className="case-upload__warning-text">
+              Abhi humare paas is category ("{form.category}") ke liye koi verified lawyer available nahi hai.
+              Aap fir bhi case file kar sakte hain — jaise hi matching lawyer join karega, aapko notify kiya jayega.
+            </p>
+          </div>
+        )}
+
         {/* Document upload section */}
-        <div>
-          <label className="label-field">Supporting documents (optional)</label>
+        <div className="case-upload__field">
+          <label className="case-upload__label">Supporting documents (optional)</label>
 
           <div
             onDragOver={(e) => { e.preventDefault(); setDragActive(true) }}
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             onClick={() => inputRef.current?.click()}
-            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-              dragActive ? 'border-[var(--color-brass)] bg-[var(--color-brass)]/5' : 'border-[var(--color-border)] hover:border-[var(--color-slate-light)]'
-            }`}
+            className={`case-upload__dropzone ${dragActive ? 'case-upload__dropzone--active' : ''}`}
           >
             <input
               ref={inputRef}
               type="file"
               multiple
               accept="image/*,.pdf,.doc,.docx"
-              className="hidden"
+              className="case-upload__hidden-input"
               onChange={(e) => validateAndAddFiles(e.target.files)}
             />
-            <UploadCloud size={26} className="mx-auto text-[var(--color-slate-light)] mb-3" />
-            <p className="text-sm font-medium text-[var(--color-ink)]">Drag files here, or click to browse</p>
-            <p className="text-xs text-[var(--color-slate-light)] mt-1">PDF, images, or Word docs · up to {MAX_SIZE_MB}MB each · max {MAX_FILES} files</p>
+            <UploadCloud size={26} className="case-upload__dropzone-icon" />
+            <p className="case-upload__dropzone-title">Drag files here, or click to browse</p>
+            <p className="case-upload__dropzone-hint">
+              PDF, images, or Word docs · up to {MAX_SIZE_MB}MB each · max {MAX_FILES} files
+            </p>
           </div>
 
           {files.length > 0 && (
             <>
-              <div className="mt-3">
-                <label className="label-field">These files are</label>
-                <select className="input-field" value={documentType} onChange={(e) => setDocumentType(e.target.value)}>
+              <div className="case-upload__doctype-field">
+                <label className="case-upload__label">These files are</label>
+                <select
+                  className="case-upload__select"
+                  value={documentType}
+                  onChange={(e) => setDocumentType(e.target.value)}
+                >
                   {DOCUMENT_TYPES.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
                 </select>
               </div>
 
-              <div className="mt-3 space-y-2">
+              <div className="case-upload__file-list">
                 {files.map((file, idx) => (
-                  <div key={idx} className="flex items-center gap-3 p-2.5 bg-[var(--color-paper)] rounded-md">
+                  <div key={idx} className="case-upload__file-item">
                     {file.type.startsWith('image/') ? (
-                      <Image size={16} className="text-[var(--color-navy)] shrink-0" />
+                      <Image size={16} className="case-upload__file-icon" />
                     ) : (
-                      <FileText size={16} className="text-[var(--color-navy)] shrink-0" />
+                      <FileText size={16} className="case-upload__file-icon" />
                     )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm truncate">{file.name}</p>
-                      <p className="text-[11px] text-[var(--color-slate-light)]">{formatSize(file.size)}</p>
+                    <div className="case-upload__file-info">
+                      <p className="case-upload__file-name">{file.name}</p>
+                      <p className="case-upload__file-size">{formatSize(file.size)}</p>
                     </div>
-                    <button type="button" onClick={() => removeFile(idx)} className="p-1 text-[var(--color-slate)] hover:text-[var(--color-crimson)]">
+                    <button
+                      type="button"
+                      onClick={() => removeFile(idx)}
+                      className="case-upload__file-remove"
+                    >
                       <X size={16} />
                     </button>
                   </div>
@@ -292,10 +279,10 @@ export default function CaseUpload() {
           )}
         </div>
 
-        <button type="submit" disabled={loading} className="btn-primary w-full">
+        <button type="submit" disabled={loading} className="case-upload__submit">
           {loading ? uploadStage || 'Submitting…' : 'Submit case'}
         </button>
       </form>
     </div>
   )
-}   
+}

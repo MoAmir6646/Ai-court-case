@@ -1,8 +1,10 @@
+
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Sparkles, Send, ScrollText, AlertCircle } from 'lucide-react'
 import { caseService } from '../services/caseService'
+import './LawyerResearch.css'
 
 export default function LawyerResearch() {
   const { caseId } = useParams()
@@ -29,43 +31,43 @@ export default function LawyerResearch() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12">
-      <div className="flex items-center gap-2 mb-2">
-        <Sparkles size={20} className="text-[var(--color-brass)]" />
-        <h1 className="font-display text-2xl">Legal Research Assistant</h1>
+    <div className="research">
+      <div className="research__header">
+        <Sparkles size={20} className="research__header-icon" />
+        <h1 className="research__title">Legal Research Assistant</h1>
       </div>
-      <p className="text-sm text-[var(--color-slate)] mb-8">
+      <p className="research__subtitle">
         Ask a legal research question. Answers synthesize general legal knowledge — always verify specifics independently.
       </p>
 
       {/* Conversation history */}
-      <div className="space-y-6 mb-8">
+      <div className="research__history">
         {history.map((item, i) => (
-          <div key={i} className="space-y-3">
-            <div className="flex justify-end">
-              <div className="max-w-[80%] px-4 py-2.5 rounded-lg bg-[var(--color-navy)] text-white text-sm">
+          <div key={i} className="research__exchange">
+            <div className="research__query-row">
+              <div className="research__query-bubble">
                 {item.query}
               </div>
             </div>
 
-            <div className="surface p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles size={14} className="text-[var(--color-brass)]" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-slate)]">AI Response</span>
+            <div className="research__answer-card">
+              <div className="research__answer-header">
+                <Sparkles size={14} className="research__answer-icon" />
+                <span className="research__answer-label">AI Response</span>
               </div>
-              <p className="text-sm text-[var(--color-ink)] leading-relaxed mb-4">{item.result.response}</p>
+              <p className="research__answer-text">{item.result.response}</p>
 
               {item.result.applicableLaws?.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <ScrollText size={13} className="text-[var(--color-slate)]" />
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-slate)]">Applicable Laws</span>
+                <div className="research__laws-block">
+                  <div className="research__laws-header">
+                    <ScrollText size={13} className="research__laws-icon" />
+                    <span className="research__laws-label">Applicable Laws</span>
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="research__laws-list">
                     {item.result.applicableLaws.map((law, j) => (
-                      <div key={j} className="p-2.5 bg-[var(--color-navy-50)] rounded-md">
-                        <p className="text-xs font-semibold">{law.act} — {law.section}</p>
-                        <p className="text-[11px] text-[var(--color-slate)] mt-0.5">{law.description}</p>
+                      <div key={j} className="research__law-item">
+                        <p className="research__law-act">{law.act} — {law.section}</p>
+                        <p className="research__law-desc">{law.description}</p>
                       </div>
                     ))}
                   </div>
@@ -73,11 +75,11 @@ export default function LawyerResearch() {
               )}
 
               {item.result.verifyIndependently?.length > 0 && (
-                <div className="flex items-start gap-2 p-2.5 bg-[var(--color-crimson)]/5 border border-[var(--color-crimson)]/20 rounded-md">
-                  <AlertCircle size={13} className="text-[var(--color-crimson)] mt-0.5 shrink-0" />
+                <div className="research__verify-box">
+                  <AlertCircle size={13} className="research__verify-icon" />
                   <div>
-                    <p className="text-[11px] font-semibold text-[var(--color-crimson)] mb-1">Verify independently:</p>
-                    <ul className="text-[11px] text-[var(--color-slate)] space-y-0.5">
+                    <p className="research__verify-title">Verify independently:</p>
+                    <ul className="research__verify-list">
                       {item.result.verifyIndependently.map((point, j) => (
                         <li key={j}>• {point}</li>
                       ))}
@@ -90,28 +92,28 @@ export default function LawyerResearch() {
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-sm text-[var(--color-slate)]">
-            <Sparkles size={14} className="text-[var(--color-brass)] animate-pulse" /> Researching…
+          <div className="research__loading">
+            <Sparkles size={14} className="research__loading-icon" /> Researching…
           </div>
         )}
 
         {history.length === 0 && !loading && (
-          <div className="surface p-8 text-center">
-            <Sparkles size={24} className="mx-auto text-[var(--color-slate-light)] mb-3" />
-            <p className="text-sm text-[var(--color-slate)]">Ask your first research question below.</p>
+          <div className="research__empty">
+            <Sparkles size={24} className="research__empty-icon" />
+            <p className="research__empty-text">Ask your first research question below.</p>
           </div>
         )}
       </div>
 
       {/* Input */}
-      <form onSubmit={handleAsk} className="flex items-center gap-2 sticky bottom-6">
+      <form onSubmit={handleAsk} className="research__input-form">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. Limitation period for filing a property dispute suit?"
-          className="input-field"
+          className="research__input"
         />
-        <button type="submit" disabled={loading} className="btn-primary !p-3 shrink-0">
+        <button type="submit" disabled={loading} className="research__send-btn">
           <Send size={16} />
         </button>
       </form>

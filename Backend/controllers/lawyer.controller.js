@@ -3,7 +3,7 @@ const apiResponse = require('../utils/apiResponse');
 const AppError = require('../utils/AppError');
 const catchAsync = require('../utils/catchAsync');
 const { emitToUser } = require('../utils/socket.util');
-
+const { sendCaseAcceptedEmail } = require('../utils/email.service');
 // @desc    Register as lawyer
 // @route   POST /api/v1/lawyers/register
 // @access  Private (User must be logged in)
@@ -75,15 +75,41 @@ const updateProfile = catchAsync(async (req, res, next) => {
 // @desc    Get all lawyers (public)
 // @route   GET /api/v1/lawyers
 // @access  Public
+// const getAllLawyers = catchAsync(async (req, res, next) => {
+//   const { specialization, city, minRating, maxFee, sort } = req.query;
+  
+//   const query = { verificationStatus: 'verified', isAvailable: true };
+  
+//   if (specialization) query.specializations = { $in: [specialization] };
+//   if (city) query.practiceCities = { $elemMatch: { $regex: city, $options: 'i' } }; // case-insensitive
+//   if (minRating) query['stats.rating'] = { $gte: parseFloat(minRating) };
+//   if (maxFee) query.consultationFee = { $lte: parseFloat(maxFee) };
+
+//   const sortOption = sort === 'rating' ? { 'stats.rating': -1 } : 
+//                      sort === 'experience' ? { experienceYears: -1 } :
+//                      sort === 'fee' ? { consultationFee: 1 } :
+//                      { 'stats.rating': -1 };
+
+//   const lawyers = await Lawyer.find(query)
+//     .populate('userId', 'name avatar')
+//     .sort(sortOption)
+//     .limit(50);
+
+//   apiResponse(res, 200, 'Lawyers fetched successfully', { lawyers, count: lawyers.length });
+// });
+
+
 const getAllLawyers = catchAsync(async (req, res, next) => {
   const { specialization, city, minRating, maxFee, sort } = req.query;
-  
+
+  // 🔥 Sirf verified aur available
   const query = { verificationStatus: 'verified', isAvailable: true };
-  
-  if (specialization) query.specializations = { $in: [specialization] };
-  if (city) query.practiceCities = { $elemMatch: { $regex: city, $options: 'i' } }; // case-insensitive
-  if (minRating) query['stats.rating'] = { $gte: parseFloat(minRating) };
-  if (maxFee) query.consultationFee = { $lte: parseFloat(maxFee) };
+
+  // 🔥 Agar koi specific filter nahi hai toh sabhi dikhao
+  // if (specialization) query.specializations = { $in: [specialization] };
+  // if (city) query.practiceCities = { $elemMatch: { $regex: city, $options: 'i' } };
+  // if (minRating) query['stats.rating'] = { $gte: parseFloat(minRating) };
+  // if (maxFee) query.consultationFee = { $lte: parseFloat(maxFee) };
 
   const sortOption = sort === 'rating' ? { 'stats.rating': -1 } : 
                      sort === 'experience' ? { experienceYears: -1 } :
@@ -97,7 +123,6 @@ const getAllLawyers = catchAsync(async (req, res, next) => {
 
   apiResponse(res, 200, 'Lawyers fetched successfully', { lawyers, count: lawyers.length });
 });
-
 // @desc    Get single lawyer (public)
 // @route   GET /api/v1/lawyers/:id
 // @access  Public
@@ -132,7 +157,7 @@ const searchLawyers = catchAsync(async (req, res, next) => {
 
   // Simple category filter only (no complex $or)
   if (category && category !== 'all' && category !== '') {
-    searchQuery.specializations = { $in: [new RegExp(category, 'i')] };
+    searchQuery.specializations = { $regax: [new RegExp(category, 'i')] };
   }
 
   // Pagination
@@ -206,14 +231,14 @@ const acceptCase = catchAsync(async (req, res, next) => {
     return next(new AppError('Case not found', 404));
   }
 
-  if (caseData.lawyerId?.toString() !== req.user.id) {
+  const lawyer = await Lawyer.findOne({ userId: req.user.id });
+  if (!lawyer || caseData.lawyerId?.toString() !== lawyer._id.toString()) {
     return next(new AppError('Not authorized for this case', 403));
   }
 
   caseData.status = 'lawyer_assigned';
   await caseData.save();
 
-  // Notify user
   emitToUser(caseData.userId.toString(), 'case_accepted', {
     caseId: caseData._id,
     message: 'Lawyer has accepted your case'
@@ -229,6 +254,11 @@ const rejectCase = catchAsync(async (req, res, next) => {
   const caseData = await Case.findById(req.params.caseId);
   if (!caseData) {
     return next(new AppError('Case not found', 404));
+  }
+
+  const lawyer = await Lawyer.findOne({ userId: req.user.id });
+  if (!lawyer || caseData.lawyerId?.toString() !== lawyer._id.toString()) {
+    return next(new AppError('Not authorized for this case', 403));
   }
 
   caseData.lawyerId = null;
@@ -247,17 +277,54 @@ const rejectCase = catchAsync(async (req, res, next) => {
 // @route   GET /api/v1/lawyers/my-cases
 // @access  Private (Lawyer only)
 const getMyCases = catchAsync(async (req, res, next) => {
-  const cases = await Case.find({ lawyerId: req.user.id })
+  const lawyer = await Lawyer.findOne({ userId: req.user.id });
+  if (!lawyer) {
+    return next(new AppError('Lawyer profile not found', 404));
+  }
+
+  const cases = await Case.find({ lawyerId: lawyer._id })
     .populate('userId', 'name email phone')
     .sort({ createdAt: -1 });
 
   apiResponse(res, 200, 'Cases fetched successfully', { cases });
 });
 
+// @desc    Accept case request
+// @route   POST /api/v1/lawyers/accept-case/:caseId
+// @access  Private (Lawyer only)
+
 // ==========================================
 // MODULE EXPORTS
 // ==========================================
 
+const getAllVerifiedLawyers = catchAsync(async (req, res, next) => {
+  const lawyers = await Lawyer.find({ verificationStatus: 'verified' })
+    .populate('userId', 'name email');
+  
+  apiResponse(res, 200, 'All verified lawyers', { lawyers });
+});
+// @desc    Check if lawyers exist for a given category
+// @route   GET /api/v1/lawyers/availability-check?category=property
+// @access  Public
+const checkCategoryAvailability = catchAsync(async (req, res, next) => {
+  const { category } = req.query;
+
+  if (!category) {
+    return next(new AppError('Category is required', 400));
+  }
+
+  const count = await Lawyer.countDocuments({
+    verificationStatus: 'verified',
+    isAvailable: true,
+    specializations: { $in: [category] },
+  });
+
+  apiResponse(res, 200, 'Availability checked', {
+    category,
+    lawyersAvailable: count,
+    hasLawyers: count > 0,
+  });
+});
 module.exports = {
   registerLawyer,
   getProfile,
@@ -267,7 +334,7 @@ module.exports = {
   acceptCase,
   rejectCase,
   getMyCases,
-  // 🔥 New exports
   searchLawyers,
-  getCategoryStats
+  getCategoryStats,
+    checkCategoryAvailability 
 };

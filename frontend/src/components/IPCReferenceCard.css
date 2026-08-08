@@ -1,0 +1,151 @@
+/* ==========================================================================
+   IPCReferenceCard — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.ipc-card {
+  --ipc-bg: #ffffff;
+  --ipc-surface: #f1efe9;
+
+  --ipc-accent: #a9762f;
+  --ipc-accent-light: #c99a52;
+
+  --ipc-red: #c0392b;
+  --ipc-red-bg: rgba(192, 57, 43, 0.08);
+
+  --ipc-border: rgba(0, 0, 0, 0.1);
+
+  --ipc-title: #1f2430;
+  --ipc-text: #4a4f5c;
+  --ipc-muted: #7a7f8c;
+
+  background: var(--ipc-bg);
+  border: 1px solid var(--ipc-border);
+  border-radius: 14px;
+  padding: 20px;
+  font-family: inherit;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  margin-bottom: 28px;
+}
+
+/* ---------- Header ---------- */
+
+.ipc-card__header {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ipc-border);
+}
+
+.ipc-card__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ipc-accent);
+  margin: 0 0 6px;
+}
+
+.ipc-card__disclaimer {
+  font-size: 0.75rem;
+  color: var(--ipc-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- Sections list ---------- */
+
+.ipc-card__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ipc-section {
+  padding: 12px 14px;
+  background: var(--ipc-surface);
+  border: 1px solid var(--ipc-border);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ipc-section:hover {
+  border-color: rgba(169, 118, 47, 0.32);
+  transform: translateY(-1px);
+}
+
+.ipc-section__number {
+  display: inline-flex;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  color: var(--ipc-accent);
+  background: rgba(169, 118, 47, 0.12);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.ipc-section__desc {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ipc-title);
+  margin-bottom: 6px;
+}
+
+.ipc-section__keyword {
+  font-size: 0.72rem;
+  color: var(--ipc-muted);
+  font-style: italic;
+}
+
+/* ---------- Loading state ---------- */
+
+.ipc-card--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 20px;
+}
+
+.ipc-loading__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ipc-accent);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: ipc-spin 0.8s linear infinite;
+}
+
+.ipc-loading__text {
+  font-size: 0.85rem;
+  color: var(--ipc-text);
+}
+
+@keyframes ipc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Error state ---------- */
+
+.ipc-card--error {
+  padding: 16px 18px;
+  color: var(--ipc-red);
+  background: var(--ipc-red-bg);
+  border-color: rgba(192, 57, 43, 0.24);
+  font-size: 0.85rem;
+}
+
+/* ---------- Empty state — "No IPC sections matched" ---------- */
+
+.ipc-card--empty {
+  padding: 24px 20px;
+  color: white;
+  font-size: 0.85rem;
+  text-align: center;
+  background:#A9762F;
+  border: 1px solid var(--ipc-border);
+}
+
+.ipc-card--empty p {
+  margin: 0;
+}

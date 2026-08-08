@@ -1,4 +1,7 @@
+
+
 import React, { useState, useEffect } from 'react';
+import './IPCReferenceCard.css';
 
 const IPCReferenceCard = ({ caseDescription }) => {
   const [sections, setSections] = useState([]);
@@ -49,8 +52,9 @@ const IPCReferenceCard = ({ caseDescription }) => {
   // Loading State
   if (loading) {
     return (
-      <div className="ipc-loading">
-        <span>🔍 Searching IPC sections...</span>
+      <div className="ipc-card ipc-card--loading">
+        <span className="ipc-loading__spinner" />
+        <span className="ipc-loading__text">🔍 Searching IPC sections...</span>
       </div>
     );
   }
@@ -58,7 +62,7 @@ const IPCReferenceCard = ({ caseDescription }) => {
   // Error State
   if (error) {
     return (
-      <div className="ipc-error">
+      <div className="ipc-card ipc-card--error">
         <span>⚠️ {error}</span>
       </div>
     );
@@ -67,7 +71,7 @@ const IPCReferenceCard = ({ caseDescription }) => {
   // No Results
   if (sections.length === 0 && caseDescription?.length > 3) {
     return (
-      <div className="ipc-empty">
+      <div className="ipc-card ipc-card--empty">
         <p>📝 No IPC sections matched. Try adding more details.</p>
       </div>
     );
@@ -76,19 +80,19 @@ const IPCReferenceCard = ({ caseDescription }) => {
   // Results
   return (
     <div className="ipc-card">
-      <div className="ipc-header">
-        <h4>⚖️ Quick Reference — Possibly Relevant Sections</h4>
-        <p className="ipc-disclaimer">
+      <div className="ipc-card__header">
+        <h4 className="ipc-card__title">⚖️ Quick Reference — Possibly Relevant Sections</h4>
+        <p className="ipc-card__disclaimer">
           Auto-detected from your case description. Not legal advice — confirm applicability with your lawyer.
         </p>
       </div>
-      
-      <div className="ipc-sections">
+
+      <div className="ipc-card__sections">
         {sections.map((item, index) => (
-          <div key={index} className="ipc-section-item">
-            <div className="ipc-section-number">{item.section}</div>
-            <div className="ipc-section-desc">{item.description}</div>
-            <div className="ipc-section-keyword">🔑 Matched: "{item.keyword}"</div>
+          <div key={index} className="ipc-section">
+            <div className="ipc-section__number">{item.section}</div>
+            <div className="ipc-section__desc">{item.description}</div>
+            <div className="ipc-section__keyword">🔑 Matched: "{item.keyword}"</div>
           </div>
         ))}
       </div>

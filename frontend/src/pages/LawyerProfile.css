@@ -1,0 +1,240 @@
+/* ==========================================================================
+   LawyerProfile — Nyaya Sahayak
+   Light theme — matches Navbar / CaseDetail pattern
+   ========================================================================== */
+
+.lawyer-profile {
+  --lp-bg: #f7f6f3;
+  --lp-panel: #ffffff;
+  --lp-surface: #f1efe9;
+
+  --lp-accent: #a9762f;
+  --lp-accent-light: #c99a52;
+
+  --lp-verified: #2ea060;
+
+  --lp-border: rgba(0, 0, 0, 0.1);
+
+  --lp-title: #1f2430;
+  --lp-text: #4a4f5c;
+  --lp-muted: #7a7f8c;
+
+  background: var(--lp-bg);
+  min-height: 100vh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.lawyer-profile--loading {
+  color: var(--lp-muted);
+  font-size: 0.9rem;
+  padding: 48px 24px;
+}
+
+.lawyer-profile__card {
+  background: var(--lp-panel);
+  border: 1px solid var(--lp-border);
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Header ---------- */
+
+.lawyer-profile__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.lawyer-profile__avatar {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--lp-accent);
+  background: rgba(169, 118, 47, 0.12);
+  border: 1px solid rgba(169, 118, 47, 0.24);
+}
+
+.lawyer-profile__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.lawyer-profile__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lawyer-profile__name {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--lp-title);
+  margin: 0;
+}
+
+.lawyer-profile__verified-icon {
+  flex-shrink: 0;
+  color: var(--lp-verified);
+}
+
+.lawyer-profile__specializations {
+  font-size: 0.88rem;
+  color: var(--lp-text);
+  text-transform: capitalize;
+  margin: 6px 0 0;
+}
+
+.lawyer-profile__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--lp-muted);
+}
+
+.lawyer-profile__meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lawyer-profile__star {
+  color: var(--lp-accent);
+  fill: var(--lp-accent);
+}
+
+.lawyer-profile__fee-box {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.lawyer-profile__fee {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--lp-title);
+  margin: 0;
+}
+
+.lawyer-profile__fee-label {
+  font-size: 0.72rem;
+  color: var(--lp-muted);
+  margin: 2px 0 0;
+}
+
+/* ---------- Bio ---------- */
+
+.lawyer-profile__bio {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--lp-text);
+  margin: 28px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--lp-border);
+}
+
+/* ---------- Stats row ---------- */
+
+.lawyer-profile__stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--lp-border);
+}
+
+.lawyer-profile__stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+  margin: 0 0 6px;
+}
+
+.lawyer-profile__stat-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--lp-title);
+  margin: 0;
+}
+
+/* ---------- Education ---------- */
+
+.lawyer-profile__education {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--lp-border);
+}
+
+.lawyer-profile__section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lawyer-profile__section-icon {
+  color: var(--lp-muted);
+}
+
+.lawyer-profile__section-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+  margin: 0;
+}
+
+.lawyer-profile__edu-item {
+  font-size: 0.88rem;
+  color: var(--lp-text);
+  margin: 0 0 6px;
+}
+
+.lawyer-profile__edu-item:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .lawyer-profile {
+    padding: 32px 16px;
+  }
+
+  .lawyer-profile__card {
+    padding: 24px;
+    border-radius: 16px;
+  }
+
+  .lawyer-profile__header {
+    flex-wrap: wrap;
+  }
+
+  .lawyer-profile__fee-box {
+    text-align: left;
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .lawyer-profile__stats-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
